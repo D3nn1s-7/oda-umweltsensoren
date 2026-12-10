@@ -165,6 +165,98 @@ function usFormatZahl(zahl, stellen = 1) {
   return new Intl.NumberFormat("de-DE", { minimumFractionDigits: stellen, maximumFractionDigits: stellen }).format(zahl);
 }
 
+// ===========================================================================
+// Regeln: Messabstand, Zeitfenster, still, auffällig, Stadtwerte, Namen
+// ===========================================================================
+
+function usMedian(zahlen) {
+  const sortiert = zahlen.slice().sort((a, b) => a - b);
+  if (!sortiert.length) return null;
+  const mitte = Math.floor(sortiert.length / 2);
+  return sortiert.length % 2 ? sortiert[mitte] : (sortiert[mitte - 1] + sortiert[mitte]) / 2;
+}
+
+function usMessabstandMin(zeiten) {
+  const ms = (zeiten || []).filter(Boolean).map((d) => d.getTime()).sort((a, b) => b - a);
+  const abstaende = [];
+  for (let i = 1; i < ms.length; i++) {
+    const minuten = (ms[i - 1] - ms[i]) / 60000;
+    if (minuten > 0) abstaende.push(minuten);
+  }
+  if (!abstaende.length) return 10;
+  return Math.max(1, Math.round(usMedian(abstaende)));
+}
+
+function usLimitFuer(stunden, abstandMin) {
+  // Ganzzahlig gerechnet: stunden · 60 / abstand · 1,2 = stunden · 720 / (abstand · 10)
+  return Math.min(5000, Math.ceil((stunden * 720) / (abstandMin * 10)));
+}
+
+function usSchneideFenster(punkte, stunden, jetzt) {
+  const grenze = jetzt.getTime() - stunden * 3600000;
+  return (punkte || []).filter((p) => p.t.getTime() > grenze);
+}
+
+function usIstStill(zeit, abstandMin, jetzt) {
+  if (!zeit) return true;
+  return jetzt.getTime() - zeit.getTime() > Math.max(3 * abstandMin, 120) * 60000;
+}
+
+function usAuffaellige(eintraege) {
+  const ergebnis = new Set();
+  if (!eintraege || eintraege.length < 3) return ergebnis;
+  const median = usMedian(eintraege.map((e) => e.wert));
+  const mad = usMedian(eintraege.map((e) => Math.abs(e.wert - median)));
+  const grenze = Math.max(3, 4 * mad);
+  for (const e of eintraege) if (Math.abs(e.wert - median) > grenze) ergebnis.add(e.id);
+  return ergebnis;
+}
+
+function usMisstNicht(sensor, key) {
+  return sensor.spalten != null && !Object.prototype.hasOwnProperty.call(sensor.spalten, key);
+}
+
+function usHatWert(sensor, key) {
+  const wert = sensor.werte ? sensor.werte[key] : undefined;
+  return typeof wert === "number" && Number.isFinite(wert);
+}
+
+function usMarkiere(sensoren, messgroesse, abstandMin, jetzt) {
+  for (const sensor of sensoren) {
+    sensor.still = usIstStill(sensor.zeit, sensor.abstandMin ?? abstandMin, jetzt);
+    sensor.auffaellig = false;
+  }
+  if (!messgroesse || messgroesse.art !== "temperatur") return;
+  const key = messgroesse.key;
+  const kandidaten = sensoren
+    .filter((s) => !s.still && !usMisstNicht(s, key) && usHatWert(s, key))
+    .map((s) => ({ id: s.id, wert: s.werte[key] }));
+  const auffaellig = usAuffaellige(kandidaten);
+  for (const sensor of sensoren) sensor.auffaellig = auffaellig.has(sensor.id);
+}
+
+function usStadtwerte(sensoren, key) {
+  const messen = sensoren.filter((s) => !usMisstNicht(s, key));
+  const aktiv = messen.filter((s) => !s.still);
+  const gueltig = aktiv.filter((s) => !s.auffaellig && usHatWert(s, key));
+  const werte = gueltig.map((s) => s.werte[key]);
+  return {
+    median: usMedian(werte),
+    min: werte.length ? Math.min(...werte) : null,
+    max: werte.length ? Math.max(...werte) : null,
+    aktiv: aktiv.length,
+    gesamt: messen.length,
+    hoch: gueltig.slice().sort((a, b) => b.werte[key] - a.werte[key]).slice(0, 5),
+    tief: gueltig.slice().sort((a, b) => a.werte[key] - b.werte[key]).slice(0, 5),
+  };
+}
+
+function usSensorName(name) {
+  const text = String(name || "").trim();
+  const treffer = text.match(/^\S*?(\d+)$/);
+  return treffer ? `Sensor ${treffer[1]}` : text;
+}
+
 async function app(configdata = {}, enclosingHtmlDivElement) {
   if (!enclosingHtmlDivElement) {
     throw new Error("Der Inhaltsbereich der App wurde nicht gefunden.");
