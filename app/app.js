@@ -257,6 +257,113 @@ function usSensorName(name) {
   return treffer ? `Sensor ${treffer[1]}` : text;
 }
 
+// ===========================================================================
+// Einordnung: Farben, UBA-Luftqualitätsindex, WHO, DWD-Klimatage, Texte
+// ===========================================================================
+
+// Temperaturskala kühl (blau) – neutral – warm (rot); Legende markiert 0/25/30/35 °C.
+const US_TEMP_STOPS = [[-10, "#313695"], [0, "#74add1"], [10, "#e0f3f8"], [20, "#fee090"], [25, "#fdae61"], [30, "#d73027"], [35, "#a50026"]];
+const US_NEUTRAL = ["#deebf7", "#08519c"];
+// UBA-Luftqualitätsindex (Fassung 2025, Stundenmittel, µg/m³): inklusive Obergrenzen.
+const US_UBA_GRENZEN = { pm2_5: [5, 15, 30, 50], pm10: [9, 27, 54, 90] };
+const US_UBA_KLASSEN = [["sehr gut", "#50F0E6"], ["gut", "#50CCAA"], ["mäßig", "#F0E641"], ["schlecht", "#FF5050"], ["sehr schlecht", "#960032"]];
+// WHO-Richtwerte 2021, 24-Stunden-Mittel in µg/m³.
+const US_WHO = { pm2_5: 15, pm10: 45 };
+
+function usMischeFarbe(von, bis, anteil) {
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const a = rgb(von);
+  const b = rgb(bis);
+  return "#" + a.map((wert, i) => Math.round(wert + (b[i] - wert) * anteil).toString(16).padStart(2, "0")).join("");
+}
+
+function usTemperaturFarbe(grad) {
+  const stopps = US_TEMP_STOPS;
+  if (!(grad > stopps[0][0])) return stopps[0][1];
+  for (let i = 1; i < stopps.length; i++) {
+    const [bisWert, bisFarbe] = stopps[i];
+    const [vonWert, vonFarbe] = stopps[i - 1];
+    if (grad <= bisWert) return usMischeFarbe(vonFarbe, bisFarbe, (grad - vonWert) / (bisWert - vonWert));
+  }
+  return stopps[stopps.length - 1][1];
+}
+
+function usNeutralFarbe(wert, min, max) {
+  const anteil = max > min ? Math.min(1, Math.max(0, (wert - min) / (max - min))) : 0.5;
+  return usMischeFarbe(US_NEUTRAL[0], US_NEUTRAL[1], anteil);
+}
+
+function usUbaKlasse(key, wert) {
+  const grenzen = US_UBA_GRENZEN[key];
+  if (!grenzen || typeof wert !== "number" || !Number.isFinite(wert)) return null;
+  const gerundet = Math.round(wert);
+  let stufe = grenzen.findIndex((g) => gerundet <= g);
+  if (stufe < 0) stufe = grenzen.length;
+  return { klasse: US_UBA_KLASSEN[stufe][0], farbe: US_UBA_KLASSEN[stufe][1] };
+}
+
+function usWhoRichtwert(key) {
+  return US_WHO[key] ?? null;
+}
+
+function usWerteIn(punkte, key, von, bis) {
+  return (punkte || [])
+    .filter((p) => p.t.getTime() >= von && p.t.getTime() <= bis)
+    .map((p) => (p.werte ? p.werte[key] : undefined))
+    .filter((w) => typeof w === "number" && Number.isFinite(w));
+}
+
+function usTagesbeginnBerlin(jetzt) {
+  const teile = {};
+  for (const p of US_BERLIN_TEILE.formatToParts(jetzt)) teile[p.type] = p.value;
+  return usZeitBerlin(`${teile.year}-${teile.month}-${teile.day}T00:00:00`);
+}
+
+function usKlimatage(punkte, key, jetzt) {
+  const jetztMs = jetzt.getTime();
+  const heute = usWerteIn(punkte, key, usTagesbeginnBerlin(jetzt).getTime(), jetztMs);
+  let nachtEnde = Date.UTC(jetzt.getUTCFullYear(), jetzt.getUTCMonth(), jetzt.getUTCDate(), 6);
+  if (nachtEnde > jetztMs) nachtEnde -= 24 * 3600000;
+  const nacht = usWerteIn(punkte, key, nachtEnde - 12 * 3600000, nachtEnde);
+  const heuteMax = heute.length ? Math.max(...heute) : null;
+  const heuteMin = heute.length ? Math.min(...heute) : null;
+  const nachtMin = nacht.length ? Math.min(...nacht) : null;
+  return {
+    heuteMax,
+    nachtMin,
+    sommertag: heuteMax != null && heuteMax >= 25,
+    heisserTag: heuteMax != null && heuteMax >= 30,
+    tropennacht: nachtMin != null && nachtMin >= 20,
+    frost: heuteMin != null && heuteMin < 0,
+  };
+}
+
+function usFeinstaubKennzahlen(punkte, key, abstandMin, jetzt) {
+  const werte = usWerteIn(punkte, key, jetzt.getTime() - 24 * 3600000 + 1, jetzt.getTime());
+  const mittel24h = werte.length ? werte.reduce((a, b) => a + b, 0) / werte.length : null;
+  const who = usWhoRichtwert(key);
+  const neueste = (punkte || []).filter((p) => p.werte && typeof p.werte[key] === "number" && Number.isFinite(p.werte[key]))
+    .reduce((a, b) => (!a || b.t > a.t ? b : a), null);
+  return {
+    mittel24h,
+    who,
+    ueberWho: mittel24h != null && who != null && mittel24h > who,
+    uba: abstandMin <= 60 && neueste ? usUbaKlasse(key, neueste.werte[key]) : null,
+  };
+}
+
+function usOrtAusPaket(paket) {
+  const titel = paket && paket.organization ? String(paket.organization.title || "") : "";
+  return titel.replace(/^(Stadt|Gemeinde)\s+/i, "").trim();
+}
+
+function usHeuteSatz(werte, messgroesse) {
+  if (!werte || werte.median == null || werte.max == null) return "";
+  const abstand = usFormatZahl(werte.max - werte.median);
+  if (messgroesse.art === "temperatur") return `Der wärmste Sensor liegt ${abstand} Grad über dem Stadtmittel.`;
+  return `Der höchste Wert liegt ${abstand} ${messgroesse.einheit} über dem Mittel.`;
+}
+
 async function app(configdata = {}, enclosingHtmlDivElement) {
   if (!enclosingHtmlDivElement) {
     throw new Error("Der Inhaltsbereich der App wurde nicht gefunden.");
