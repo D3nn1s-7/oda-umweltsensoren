@@ -49,3 +49,13 @@ test("Leerer Link: Info statt Fehler, kein Abruf", async () => {
   assert.match(el.innerHTML, /alert-info/);
   assert.match(el.innerHTML, /Es ist keine Datenquelle konfiguriert\./);
 });
+test("Lieferung: Beschreibung, Screenshots, Changelog", () => {
+  const b = pkg["instanz-config"].beschreibung.default.join("\n"); // Form ["_multiline_", …]
+  assert.equal(pkg["instanz-config"].beschreibung.default[0], "_multiline_");
+  for (const t of ["Für wen ist diese App?", "## Methodik", "## Datenquelle", "## Open Data App"]) assert.ok(b.includes(t), t);
+  assert.equal(pkg.screenshots.length, 6);
+  for (const s of pkg.screenshots) assert.ok(fs.existsSync(path.join(root, s)), s);
+  assert.match(fs.readFileSync(path.join(root, "CHANGELOG.md"), "utf8"), /## \[?1\.0\.0\]?/);
+  const schema = JSON.parse(fs.readFileSync(path.join(root, "assets/schema.json"), "utf8"));
+  assert.deepEqual(schema.fields.map((f) => f.name), ["timestamp", "temperature", "humidity"]);
+});

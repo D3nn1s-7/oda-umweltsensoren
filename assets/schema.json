@@ -1,45 +1,37 @@
 {
   "$schema": "https://frictionlessdata.io/schemas/table-schema.json",
+  "title": "Umweltsensoren – Messwerte eines Sensors",
+  "description": "Rohschema einer Sensor-Tabelle im CKAN-DataStore (eine Tabelle je Sensor), am Beispiel der Temperatursensoren. Feinstaub- und Wettersensoren liefern weitere Messgrößen-Spalten; die App erkennt sie an ihren Namen.",
   "fields": [
     {
-      "name": "id",
-      "title": "ID",
-      "type": "string",
-      "description": "Eindeutiger Bezeichner eines Beispieldatensatzes.",
-      "constraints": {
-        "required": true,
-        "unique": true
-      }
-    },
-    {
-      "name": "bezeichnung",
-      "title": "Bezeichnung",
-      "type": "string",
-      "description": "Menschenlesbare Bezeichnung des Eintrags.",
+      "name": "timestamp",
+      "title": "Zeitpunkt",
+      "type": "datetime",
+      "format": "any",
+      "description": "Messzeitpunkt in UTC (ISO 8601, meist ohne Zeitzonenangabe).",
       "constraints": {
         "required": true
       }
     },
     {
-      "name": "wert",
-      "title": "Wert",
+      "name": "temperature",
+      "title": "Temperatur (°C)",
       "type": "number",
-      "description": "Beispielhafter numerischer Mess- oder Kennzahlenwert.",
+      "description": "Lufttemperatur in Grad Celsius.",
       "constraints": {
         "required": false
-      }
+      },
+      "missingValues": [""]
     },
     {
-      "name": "stand",
-      "title": "Datenstand",
-      "type": "date",
-      "description": "Optionales Datum, auf das sich der Eintrag bezieht.",
+      "name": "humidity",
+      "title": "Relative Luftfeuchte (%)",
+      "type": "number",
+      "description": "Relative Luftfeuchte in Prozent.",
       "constraints": {
         "required": false
-      }
+      },
+      "missingValues": [""]
     }
-  ],
-  "missingValues": [
-    ""
   ]
 }

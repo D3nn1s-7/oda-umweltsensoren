@@ -1,243 +1,160 @@
-# Generic Open Data App
+Die App **Umweltsensoren** zeigt alle Sensoren eines offenen Sensordatensatzes – zum Beispiel die Temperatur-, Feinstaub- oder Wettersensoren einer Stadt – auf einer Live-Karte, mit Verlauf, Vergleich und einem Zeitraffer der letzten 24 Stunden.
 
-Die **Generic Open Data App** ist die technische Ausgangsbasis für neue Apps im
-[Open Data App Store](https://open-data-app-store.de/). Sie enthält das gemeinsame
-ODAS-Seitenlayout, Hash-Routing, Instanz-Konfiguration und ein optionales Proxy-Muster.
+Die App ist für die Verwendung im [Open Data App Store](https://open-data-app-store.de/) gemacht und entspricht der [Open Data App Spezifikation](https://open-data-apps.github.io/open-data-app-docs/open-data-app-spezifikation/).
 
-Die Vorlage entspricht der
-[Open Data App Spezifikation](https://open-data-apps.github.io/open-data-app-docs/open-data-app-spezifikation/).
-Vor einer Veröffentlichung müssen Fachlogik, Metadaten, Datenmodell, Beschreibung,
-Screenshots und Icon durch app-spezifische Inhalte ersetzt werden.
+Mehr zu Open Data Apps unter https://github.com/open-data-apps
+
+---
 
 ## Funktionen
 
-- Single Page Application mit teilbaren Hash-Routen
-- Seiten für Start, Beschreibung, Kontakt, Datenschutz und Impressum
-- sichtbarer Fehlerzustand bei nicht ladbarer Konfiguration
-- HTML-Passthrough für konfigurierte Rich-Text-Seiten
-- konfigurierbares Portal-Logo mit Link zur Startseite
-- lokale Konfigurationsvorschau mit maskierter HTML-Ausgabe
-- direkter Datenabruf oder ODAS-Proxy über `proxyAktiv`
-- Bootstrap, Leaflet und Chart.js vendored in `app/vendor/` — kein CDN-Request, kein Build-Schritt
+Die App ist eine Single Page Application (Webapp) mit Logo, Menü, Seiten für Impressum, Datenschutz, Beschreibung und Kontakt sowie dem Hauptinhalt. Die Konfiguration wird vom ODAS geladen. Der Hauptinhalt bietet:
 
-## Vendorte Bibliotheken
+- **Vollbild-Live-Karte:** Hat der Datensatz eine Standort-Tabelle, erscheint jeder Sensor als Punkt mit seinem aktuellen Wert (Leaflet, OpenStreetMap). Ohne Standort-Tabelle zeigt die App die Sensoren als Kachelliste; bei mehr als 30 Sensoren werden Werte erst auf Klick geladen.
+- **Panel „Jetzt in …“:** Stadtmittel, Spanne, Stand und Zahl der aktiven Sensoren, ein Satz zur Lage („Der wärmste Sensor liegt 0,4 Grad über dem Stadtmittel“), Rangliste mit Abweichung vom Mittel und eine Liste der Sensoren ohne Standort. Auf dem Handy ist das Panel ein Blatt mit drei Höhen.
+- **Messgrößen-Auswahl:** Chips für die Messgrößen, die mindestens die Hälfte der Sensoren liefert (z. B. PM2,5 · PM10 · Temperatur · Luftfeuchte), weitere im Menü „Weitere“. Sensoren ohne die gewählte Größe erscheinen grau mit „misst das nicht“.
+- **Kennzeichnung:** stille Sensoren grau mit „zuletzt gemessen am …“, auffällige Temperatursensoren mit Hinweis; beide zählen nicht für Stadtmittel, Spanne und Rangliste.
+- **Farben und Legende:** Temperatur auf einer Skala von blau bis rot mit den DWD-Begriffen (0, 25, 30, 35 °C), Feinstaub nach den Klassen des UBA-Luftqualitätsindex, andere Messgrößen neutral.
+- **Detailkarte:** Verlauf über 24 Stunden, 7 oder 30 Tage (Chart.js), Vergleich von bis zu drei Sensoren, Klimatag-Karten (heute höchster Wert, letzte Nacht tiefster Wert, Frost) bzw. WHO-Richtwert und UBA-Klasse für Feinstaub.
+- **Zeitraffer:** „Letzte 24 Stunden abspielen“ lädt die Verläufe aller Sensoren mit Standort (Fortschritt „37 von 101“, „Abbrechen“) und zeigt 25 Stundenbilder mit Schieberegler und Abspielknopf.
+- **Licht aus und aufs Handy:** dunkle Kartenansicht (gespeichert im `localStorage`) und QR-Code der App-Adresse.
+- **Methodik und Links:** einklappbare Box mit `datenquelleHinweis` und `weiterfuehrendeLinks` im Panel.
+- **Aktualisierung:** alle 10 Minuten, solange die Seite sichtbar ist.
 
-`app/vendor/` liefert die für die Darstellung benötigten Programmbibliotheken direkt mit
-der App aus, statt sie von einem CDN (jsDelivr, unpkg.com) zu laden — Voraussetzung für
-einen tatsächlich autarken Standalone-Betrieb (F-07 Teil 2). Das Template führt
-`app/vendor/bootstrap/`, `app/vendor/chartjs/` und `app/vendor/leaflet/` mit; die
-Vorlage-App selbst referenziert nur Bootstrap. Referenziert werden die Bibliotheken in
-`app/index.html` bzw. über die Promise-basierten Loader (`loadScriptOnce`/
-`loadStyleOnce` in `app/app.js`) mit einem einfachen relativen Pfad
-(`vendor/bootstrap/…`, `vendor/chartjs/…`, `vendor/leaflet/…`), genau wie
-`app-base.css` oder `app.js` — das funktioniert unverändert in allen drei Betriebsarten
-(ODAS-Live, Docker-Standalone, lokaler Test), weil `vendor/` **innerhalb** von `app/`
-liegt und damit nicht der pfadabhängigen Auflösung aus F-29 unterliegt (die nur
-Geschwisterverzeichnisse von `app/` betrifft, wie `assets/`).
+---
 
-Die Regel gilt für **jede** Programmbibliothek: alles vendoren, Versionen exakt pinnen
-(kein `@latest`, kein reiner Major-Pin), kein CDN-Request. Der tatsächlich
-ausgelieferte Bestand wird von `tools/odas-vendor-check/` im Wurzelverzeichnis des
-App-Portfolios gegen ein SHA-256-Manifest geprüft (`check.py`); Abweichungen meldet das
-Werkzeug als `DRIFT`, `FEHLEND`, `UNBEKANNT` oder `VERWAIST`.
+## Für wen ist diese App?
 
-## Für wen ist diese Vorlage?
+Die App richtet sich an Bürgerinnen und Bürger, die wissen möchten, wie warm es in ihrem Viertel ist oder wie es um die Luft steht, und an Verwaltung, Schulen und Presse, die die Messnetze der Stadt anschaulich zeigen möchten. Besonderes Datenwissen ist nicht nötig – wer eine Karte lesen kann, kann die App direkt nutzen.
 
-Die Vorlage richtet sich an Kommunen, öffentliche Einrichtungen und Entwicklungsteams,
-die eine neue Open-Data-App aufbauen oder technisch prüfen möchten. Für die Vorschau ist
-kein besonderes Datenfachwissen erforderlich; für eine konkrete App werden Kenntnisse der
-jeweiligen Datenquelle benötigt.
+---
 
-## Architektur
+## Datenformat
 
-App-spezifischer Code gehört nach `app/app.js` und `app/app.css`. Die Dateien
-`app/app-base.js`, `app/app-base.css` und `app/index.html` bilden den austauschbaren
-Template-Laufzeitkern. Neue Apps sollten diese Base-Dateien nur bewusst und dokumentiert
-ändern.
+Die Datenquelle ist ein CKAN-Datensatz (`package_show`). Die App liest daraus:
 
-Die Funktion `app(configdata, enclosingHtmlDivElement)` erzeugt den Startseiteninhalt.
-`addToHead()` bleibt außerhalb und nach `app()` definiert. Optionale Bibliotheken werden
-in konkreten Apps über dedizierte Promise-basierte Loader aus `app/app.js` geladen.
+- **Sensortabellen:** jede DataStore-Ressource des Datensatzes (außer der Standort-Tabelle). Abgerufen über `datastore_search` mit `sort` und `limit`.
+- **Standort-Tabelle (optional):** eine DataStore-Ressource, deren Name `standort`, `location` oder `station` enthält und die Spalten `latitude`/`lat` und `longitude`/`lon` hat. Eine Zeile gehört zu dem Sensor, dessen Ressourcenname oder `/resource/<id>`-Link in einer Textspalte steht. Eine Messgrößen-Spalte (z. B. `aktuelle_temperatur`) liefert die aktuellen Werte für die Karte.
 
-Gibt `app()` einen String zurück, schreibt die Base ihn nach `#main-content`. Rendert die
-App stattdessen selbst in das übergebene Element, gibt sie nichts (bzw. `null`) zurück;
-die Base lässt den Inhaltsbereich dann unangetastet.
+Erkannte Spalten (Groß- und Kleinschreibung egal):
 
-### Optionaler Hook `onPageLeave(page)`
+| Bedeutung | Spaltennamen |
+| --- | --- |
+| Zeit | `timestamp`, `zeit`, `datum`, `date`, `letzte_aktualisierung`, sonst die erste Spalte vom Typ `timestamp` |
+| Temperatur | `temperature`, `temp_avg`, `weather_t`, `aktuelle_temperatur` |
+| Luftfeuchte | `humidity`, `rel_hum_avg`, `weather_rh` |
+| Feinstaub | `pm1`, `pm2_5`, `pm4`, `pm10` |
+| Luftdruck | `rel_press_avg`, `abs_press_avg`, `weather_p` |
+| Wind | `wnd_spd_avg`, `wnd_spd_max` |
+| Niederschlag | `precip_diff` |
 
-Apps mit Laufzeit-Ressourcen — einer Leaflet-Karte, einem `setInterval`, offenen
-Event-Listenern — definieren in `app/app.js`:
+Andere Spalten (z. B. Gaswerte) zeigt die App nicht an.
 
-```js
-function onPageLeave(page) {
-  // page ist die Seite, die gleich gerendert wird ("startseite", "impressum", …)
-}
-```
+Zahlen dürfen als Text vorliegen. Zeitstempel der Sensortabellen ohne Zeitzone gelten als UTC, die `letzte_aktualisierung` der Standort-Tabelle als deutsche Ortszeit. `assets/schema.json` beschreibt eine Sensortabelle der Temperatursensoren (`timestamp`, `temperature`, `humidity`).
 
-Die Base ruft die Funktion am Anfang von `loadPage()` auf, also **vor** dem Rendern der
-neuen Seite. Fehlt sie, passiert nichts. Damit bleibt `app/app-base.js` unverändert zum
-Template, auch wenn eine App beim Seitenwechsel aufräumen muss.
+## Kompatible Datensätze
 
-### Optionaler Hook `renderPageOverride(page)`
+Erprobt mit Auszügen aus den Datensätzen der Stadt Ettlingen auf [opendata.readi.de](https://opendata.readi.de/):
 
-Apps, die den Standard-Content einer der festen Seiten (`startseite`, `beschreibung`,
-`kontakt`, `datenschutz`, `impressum`) durch eigenes Markup ersetzen wollen, definieren in
-`app/app.js`:
-
-```js
-function renderPageOverride(page) {
-  if (page === "beschreibung") {
-    return "<div>…eigenes Markup…</div>";
-  }
-  return null; // für alle anderen Seiten den Standard-Content der Base verwenden
-}
-```
-
-Die Base ruft die Funktion am Anfang von `loadPage()` auf. Liefert sie `undefined` oder
-`null` zurück (oder fehlt sie), rendert `loadPage()` den bisherigen Standard-Content aus
-dem `switch`-Block. Damit muss eine App `loadPage()` nicht per Monkey-Patch überschreiben,
-um einzelne Seiten anzupassen.
-
-## Konfiguration
-
-| Parameter | Zweck | Pflicht |
+| Datensatz | Sensoren | Darstellung |
 | --- | --- | --- |
-| `titel` | sichtbarer Titel in der Kopfzeile | ja |
-| `seitentitel` | Titel des Browser-Tabs | ja |
-| `icon` | Portal-Logo in der Kopfzeile | ja |
-| `beschreibung` | HTML-Inhalt der Seite „Über diese App“ | ja |
-| `kontakt` | HTML-Inhalt der Kontaktseite | ja |
-| `datenschutz` | HTML-Inhalt der Datenschutzseite | ja |
-| `impressum` | HTML-Inhalt des Impressums | ja |
-| `fusszeile` | Inhalt der Fußzeile | ja |
-| `brandingCSS` | optionaler CSS-Code der Instanz | nein |
-| `brandingCSSFile` | optionale URL zu einer Branding-CSS-Datei | nein |
-| `urlDaten` | Katalogseite des Datensatzes | nein |
-| `apiurls` | Array benannter Datenressourcen (`name`, `label`, `url`); direkter Datei- oder API-Endpunkt je Eintrag | nein |
-| `proxyAktiv` | `nein` für Direktabruf, `ja` für ODAS-Proxy | ja |
+| `temperatursensoren` | Temperatur und Luftfeuchte, mit Standort-Tabelle | Karte |
+| `feinstaubsensoren-ettlingen` | PM1 bis PM10, Temperatur, Luftfeuchte, Luftdruck (Gaswerte zeigt die App nicht) | Liste |
+| `wetterstationen-ettlingen` | Temperatur, Luftfeuchte, Luftdruck, Wind | Liste |
 
-Jeder von `app/app.js` gelesene Konfigurationswert muss in `app-package.json` unter
-`instanz-config` deklariert und in `odas-config/config.json` für lokale Tests gespiegelt
-sein. Die Generic-App enthält bewusst keine fachliche Datenquelle.
+---
 
-## Datenmodell
+## Systemvoraussetzungen
 
-`assets/schema.json` ist ein gültiges Frictionless Table Schema als Strukturbeispiel.
-Abgeleitete Apps ersetzen es vollständig durch die Felder ihrer tatsächlichen Datentabelle
-und aktualisieren gleichzeitig den `daten`-Block in `app-package.json`.
+- Docker / Docker Compose
+- Make
 
-## ODAS-Proxy
-
-- `proxyAktiv: "nein"`: `fetchOdasResource()` lädt die Ressource direkt.
-- `proxyAktiv: "ja"`: Die Funktion sendet einen `POST` an den app-lokalen
-  `odp-data`-Endpunkt und übergibt nur Pfad und Query im URL-kodierten Parameter `path`.
-- Der App-Basispfad funktioniert für `/app/`, `/app` und `/app/index.html`.
-- Echte Proxy-Antworten lassen sich nur im ODAS-Live-System prüfen. Lokal werden
-  Konfigurationsverdrahtung, Statusanzeige und der Direktmodus getestet.
-
-## Lokale Entwicklung
-
-### Docker Compose
+### Starten
 
 ```bash
 make build up
 ```
 
-Die App ist anschließend unter <http://localhost:8090> erreichbar. Die App erkennt
-Localhost (127.0.0.1/localhost) automatisch und lädt dann `odas-config/config.json`;
-kein Edit an `app/app-base.js` nötig.
+Die App ist anschließend lokal unter Port 8090 erreichbar: http://localhost:8090
 
-### VS Code Live Server
+### Lokale Entwicklung mit VS Code Live Server
 
-Live Server wird aus der Projektwurzel gestartet. Die App liegt dann üblicherweise unter
-`http://127.0.0.1:5500/app/`.
+Die App kann mit VS Code Live Server aus der Projektwurzel gestartet werden: `http://127.0.0.1:5500/app/`. Sie erkennt Localhost und lädt `../odas-config/config.json`; `app/app-base.js` bleibt unverändert.
 
-```json
-{
-  "liveServer.settings.host": "127.0.0.1",
-  "liveServer.settings.root": "/",
-  "liveServer.settings.file": "app/index.html"
-}
-```
+Lokal gibt es den ODAS-Proxy `/odp-data` nicht. Mit der Standardeinstellung (`proxyAktiv: ja`) zeigt die App unter Live Server deshalb einen Proxy-Fehler.
 
-`liveServer.settings.root` bleibt `/`, damit `app/` und `odas-config/` als Geschwisterpfade
-erreichbar sind. Auch hier erkennt die App Localhost automatisch und lädt `odas-config/config.json`;
-kein Edit an `app/app-base.js` nötig.
+### Lokal testen mit CKAN-Nachbau
 
-## Prüfung und Auslieferung
+Für Browsertests ohne Proxy liegt ein kleiner Nachbau der CKAN-Antworten bei (Auszüge der Ettlinger Tabellen, Zeitstempel auf „jetzt“ verschoben):
 
 ```bash
-node --check app/app.js
-node --check app/app-base.js
-python3 -m json.tool app-package.json >/dev/null
-python3 -m json.tool odas-config/config.json >/dev/null
-python3 -m json.tool assets/schema.json >/dev/null
-make zip
+node tests/ckan-mock-server.cjs 5526
 ```
 
-Das ZIP enthält ausschließlich `app/`, `assets/`, `app-package.json` und `CHANGELOG.md`.
-Lokale Dateien unter `odas-config/` werden nicht ausgeliefert.
+Dann `http://127.0.0.1:5526/app/` öffnen. Der Nachbau beantwortet `POST /odp-data` wie der ODAS-Proxy. Welcher Datensatz geliefert wird, schaltet ein Aufruf von `/__mock/portal/<name>` um:
 
-## Wichtige Dateien
-
-| Datei | Zweck |
+| Schalter | Fall |
 | --- | --- |
-| `app/app.js` | app-spezifischer Startseiteninhalt und Proxy-Hilfsfunktionen |
-| `app/app.css` | app-spezifisches Styling |
-| `app/app-base.js` | Konfiguration, Routing und gemeinsame Seitendarstellung |
-| `app/index.html` | gemeinsames, responsives HTML-Grundgerüst |
-| `app-package.json` | Store-Metadaten und Instanz-Konfiguration |
-| `assets/schema.json` | Frictionless-Datenschema |
-| `odas-config/config.json` | lokale Testkonfiguration |
+| `/__mock/portal/temperatur` | Karte mit Standort-Tabelle (Standard) |
+| `/__mock/portal/feinstaub` | Liste ohne Standort-Tabelle |
+| `/__mock/portal/wetter` | Liste mit Wetterstationen |
+| `/__mock/portal/leer` | keine Datenquelle konfiguriert |
+| `/__mock/portal/fehler` | Proxy-Fehler (HTTP 502) |
 
-## Betriebsarten
+### Wichtige Dateien
 
-Die App kann lokal, eigenstaendig hinter einem Traefik-Reverse-Proxy oder ueber den ODAS
-betrieben werden.
+| Datei | Beschreibung |
+| --- | --- |
+| `app/app.js` | gesamte App-Logik: Datenmuster, Regeln, Einordnung, Laden, Karte, Detailkarte, Zeitraffer |
+| `app/app.css` | Gestaltung (Vollbild, Panel, Blatt, Marker, Detailkarte, Zeitraffer, „Licht aus“) |
+| `app-package.json` | App-Metadaten und Instanz-Konfigurationsfelder für den ODAS |
+| `assets/schema.json` | Frictionless Table Schema einer Sensortabelle |
+| `assets/odas-app-icon.svg` | App-Icon |
+| `odas-config/config.json` | lokale Konfiguration für die Entwicklung |
+| `tests/` | Node-Tests und CKAN-Nachbau (nicht im ZIP) |
 
-### Datenabruf: `proxyAktiv`
+---
 
-| Wert   | Bedeutung                                                                   |
-| ------ | --------------------------------------------------------------------------- |
-| `nein` | Direkter Abruf der Daten-URL. Standard fuer Entwicklung und Standalone.      |
-| `ja`   | Abruf ueber den ODAS-Proxy `…/odp-data`. Nur im ODAS-Live-System verfuegbar. |
-
-Bei `nein` muss die Datenquelle CORS freigeben.
-
-### Standalone-Betrieb
-
-Voraussetzung: ein laufender Traefik mit dem externen Docker-Netzwerk `proxynet`,
-dem EntryPoint `websecure` und dem Zertifikatsresolver `letsencrypt`.
-
-1. In `docker-compose.standalone.yml` den Platzhalter `app1.example.com` durch den
-   echten FQDN ersetzen.
-2. In `odas-config/config.json` `proxyAktiv` auf `nein` belassen.
-3. Starten:
+## Tests
 
 ```bash
-STANDALONE=true make up
-STANDALONE=true make logs
-STANDALONE=true make down
+node --test tests/*.test.cjs
 ```
 
-Im Standalone-Betrieb entfaellt die lokale Portfreigabe; Traefik terminiert TLS und
-leitet auf den internen Nginx-Port 80 weiter. Die Konfiguration wird aus derselben
-`odas-config/config.json` gelesen wie in der Entwicklung und von Nginx unter `/config`
-ausgeliefert.
+Die Tests laden die ausgelieferte `app/app.js` in einem Node-Kontext und prüfen Spaltenerkennung, Standort-Zuordnung, Zahlen und Zeiten, Messabstand und `limit`, still und auffällig, Stadtmittel, Klimatage, UBA-Klassen, Laden mit Abbruch und Teilfehlern, Ansicht, Detailkarte und Zeitraffer-Bilder. Sie stellen keine Anfragen an externe Server.
 
-### Beim Aufruf kontaktierte Drittanbieter
+---
 
-Beim Aufruf dieser App werden keine externen Server für Programmbibliotheken kontaktiert; alle Bibliotheken werden lokal aus `app/vendor/` ausgeliefert. Die Vorlage ruft selbst keine Datenquelle ab; eine abgeleitete App ergänzt den Abruf ihrer Datenquelle hier.
+## Konfiguration (Instanz)
 
-### Auslieferung an den ODAS
+| Parameter | Beschreibung | Pflicht |
+| --- | --- | --- |
+| `apiurls` → `datensatz` | Datensatz-API (`package_show`) des Sensordatensatzes; Standard: Temperatursensoren Ettlingen | ja |
+| `urlDaten` | Katalogseite des Datensatzes im Open-Data-Portal | ja |
+| `proxyAktiv` | Abruf über den ODAS-Proxy (Standard „ja“, weil readi keinen Browserzugriff erlaubt) | ja |
+| `datenquelleHinweis` | Methodik-Box im Panel (Markdown); leer = ausgeblendet | nein |
+| `weiterfuehrendeLinks` | Weiterführende Links im Panel (Markdown); leer = ausgeblendet | nein |
+| `titel`, `seitentitel`, `icon`, `kontakt`, `beschreibung`, `impressum`, `datenschutz`, `fusszeile`, `brandingCSS`, `brandingCSSFile` | Vorlage-Schlüssel von `oda-generic` | je nach Feld |
 
-`make zip` erzeugt das Liefer-ZIP mit `app/`, `assets/`, `app-package.json` und
-`CHANGELOG.md`. Die Infrastrukturdateien (`Dockerfile`, `docker-compose*.yml`,
-`nginx.conf`, `Makefile`) sind nicht Teil der Auslieferung. Das ZIP ist ein Bauartefakt und wird nicht mitversioniert, sondern bei Bedarf mit `make zip` erzeugt.
+Schwellen, Farben, Zeitfenster und Zeitraffer sind feste App-Konstanten.
+
+---
+
+## Beim Aufruf kontaktierte Drittanbieter
+
+Alle Bibliotheken (Bootstrap, Leaflet, Chart.js, qrcode) werden lokal aus `app/vendor/` ausgeliefert; den QR-Code erzeugt der Browser selbst. Die angezeigten Daten werden über den ODAS-Proxy geladen (`proxyAktiv: ja`, Standard): Die Anfrage an die Datenquelle stellt der ODAS-Server, der Browser kontaktiert nur die ODAS-Instanz. Mit `proxyAktiv: nein` ruft der Browser die Datenquelle direkt ab.
+
+Folgende externe Server werden kontaktiert:
+
+- **tile.openstreetmap.org** — Kartenkacheln (OpenStreetMap)
+
+Kartenkacheln lädt die App nur im Kartenmodus. Der Link „OpenStreetMap“ in der Kartenattribution führt zu www.openstreetmap.org; der Kontakt entsteht erst beim Klick.
+
+---
 
 ## Autor
 
-© 2026 Ondics GmbH
+© 2026, Ondics GmbH
 
 ## Lizenz
 

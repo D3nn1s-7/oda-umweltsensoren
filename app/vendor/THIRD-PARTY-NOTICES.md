@@ -9,6 +9,7 @@ angegebene Original-Auslieferung geprüft. Die vollständigen Lizenztexte stehen
 | Bootstrap | 5.3.8 | MIT | `app/vendor/bootstrap/` |
 | Leaflet | 1.9.4 | BSD-2-Clause | `app/vendor/leaflet/` |
 | Chart.js | 4.4.9 | MIT | `app/vendor/chartjs/` |
+| qrcode-generator | 1.4.4 | MIT | `app/vendor/qrcode/` |
 
 Die Bibliotheken werden unverändert weitergegeben. Ihre Lizenztexte sind
 urheberrechtlich geschützt und dürfen nicht verändert werden.
@@ -88,4 +89,32 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+## qrcode-generator 1.4.4 — MIT
+
+Herkunft: `qrcode.min.js` ist byte-identisch zum versionierten [cdnjs-Artefakt](https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js) von [`qrcode-generator@1.4.4`](https://www.npmjs.com/package/qrcode-generator/v/1.4.4). Das npm-Paket enthält keine Lizenzdatei; Lizenztext: `LICENSE` aus dem [Upstream-Tag `js1.4.4`](https://github.com/kazuhikoarase/qrcode-generator/tree/js1.4.4).
+
+```
+MIT License
+
+Copyright (c) 2009 Kazuhiko Arase
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```

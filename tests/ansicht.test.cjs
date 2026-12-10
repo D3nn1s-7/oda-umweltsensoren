@@ -34,3 +34,12 @@ test("usPanelHtml: Temperatur-Fixture", async () => {
   assert.match(h, /us-panel/); assert.match(h, /Jetzt in Ettlingen/); assert.match(h, /Temperatursensoren/);
   assert.match(h, /am wärmsten/); assert.match(h, /Sensor 0008/); assert.doesNotMatch(h, /us-chip/);
 });
+
+test("usInfoHtml: Methodik-Box und weiterführende Links aus der Instanz", () => {
+  assert.equal(c.usInfoHtml({}), "");
+  assert.equal(c.usInfoHtml({ datenquelleHinweis: " ", weiterfuehrendeLinks: "" }), "");
+  const h = c.usInfoHtml({ datenquelleHinweis: "<p>Rohdaten &amp; Grenzen</p>", weiterfuehrendeLinks: '<ul><li><a href="https://www.dwd.de/">DWD</a></li></ul>' });
+  assert.match(h, /<summary>Methodik und Grenzen<\/summary><div class="us-info-inhalt"><p>Rohdaten &amp; Grenzen<\/p>/);
+  assert.match(h, /<summary>Weitere Informationen<\/summary><div class="us-info-inhalt"><ul><li><a href="https:\/\/www.dwd.de\/">DWD/);
+  assert.doesNotMatch(c.usInfoHtml({ datenquelleHinweis: "<p>x</p>" }), /Weitere Informationen/);
+});

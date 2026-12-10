@@ -460,6 +460,37 @@ body.us-dunkel .us-chip.is-aktiv {
   margin-top: 8px;
 }
 
+.us-info {
+  margin-top: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--us-rand);
+  border-radius: 12px;
+}
+
+.us-info summary {
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.us-info-inhalt {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  color: var(--us-leise);
+}
+
+.us-info-inhalt :last-child {
+  margin-bottom: 0;
+}
+
+.us-info-inhalt ul {
+  padding-left: 1.1rem;
+}
+
+.us-info-inhalt a {
+  color: var(--us-akzent);
+}
+
 .us-hinweis {
   margin: 14px 0 0;
   padding-top: 10px;

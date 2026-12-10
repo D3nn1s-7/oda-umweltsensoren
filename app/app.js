@@ -738,13 +738,20 @@ function usChipsHtml(messgroessen, key, uid) {
   return `<div class="us-chips" role="group" aria-label="Messgröße">${messgroessen.slice(0, 4).map(chip).join("")}${mehr}</div>`;
 }
 
-function usPanelHtml(datenstand, key, uid, richtung = "hoch") {
+// Methodik-Box (datenquelleHinweis) und weiterführende Links: Markdown-Felder, die ODAS als HTML liefert.
+function usInfoHtml(configdata) {
+  const block = (titel, html) => (html ? `<details class="us-info"><summary>${titel}</summary><div class="us-info-inhalt">${html}</div></details>` : "");
+  return block("Methodik und Grenzen", String(configdata.datenquelleHinweis || "").trim())
+    + block("Weitere Informationen", String(configdata.weiterfuehrendeLinks || "").trim());
+}
+
+function usPanelHtml(datenstand, key, uid, richtung = "hoch", info = "") {
   const messgroesse = datenstand.messgroessen.find((m) => m.key === key) || datenstand.messgroessen[0];
   const kopf = `<div class="us-panel-kopf"><span class="us-panel-icon">${US_ICONS.sensor}</span><div>`
     + `<div class="us-panel-name">Umweltsensoren</div><div class="us-panel-datensatz">${escapeHtml(datenstand.paket.titel)}</div></div></div>`;
   const hinweis = '<p class="us-hinweis">Rohdaten, Orientierungswerte – keine amtliche Messung · <a href="#beschreibung">Über diese App</a></p>';
   if (!messgroesse) {
-    return `<div class="us-panel">${kopf}<p class="us-leise">Der Datensatz enthält keine bekannten Messgrößen.</p>${hinweis}</div>`;
+    return `<div class="us-panel">${kopf}<p class="us-leise">Der Datensatz enthält keine bekannten Messgrößen.</p>${info}${hinweis}</div>`;
   }
   const werte = usStadtwerte(usBewertbare(datenstand), messgroesse.key);
   const ort = datenstand.paket.ort;
@@ -755,7 +762,7 @@ function usPanelHtml(datenstand, key, uid, richtung = "hoch") {
     ? `<details class="us-ohne"><summary>Ohne Standort (${ohne.length})</summary>${usListeHtml(ohne, messgroesse, uid)}</details>`
     : "";
   return `<div class="us-panel">${kopf}${datenstand.messgroessen.length > 1 ? usChipsHtml(datenstand.messgroessen, messgroesse.key, uid) : ""}`
-    + `${usJetztHtml(werte, messgroesse, ort, datenstand.stand)}${heute}${usRanglisteHtml(werte, messgroesse, richtung, uid)}${ohneHtml}${hinweis}</div>`;
+    + `${usJetztHtml(werte, messgroesse, ort, datenstand.stand)}${heute}${usRanglisteHtml(werte, messgroesse, richtung, uid)}${ohneHtml}${info}${hinweis}</div>`;
 }
 
 function usLegendeHtml(messgroesse, werte, abstandMin = 60) {
@@ -1302,7 +1309,7 @@ function usAufraeumen(state) {
   state.aktiv = false;
   state.ac.abort();
   clearInterval(state.timer);
-  if (state.zeitraffer) clearInterval(state.zeitraffer.timer);
+  usHalteZeitraffer(state);
   if (state.chart) state.chart.destroy();
   if (state.map) state.map.remove();
   state.chart = null;
@@ -1312,7 +1319,7 @@ function usAufraeumen(state) {
 }
 
 function onPageLeave(page) {
-  usInstanzen.forEach(usAufraeumen);
+  usInstanzen.forEach((state) => usAufraeumen(state));
   const qr = document.getElementById("us-qr-modal");
   if (qr) usEntferneModal(qr);
   document.body.classList.remove("us-vollbild", "us-dunkel");
@@ -1487,10 +1494,9 @@ function usZeichne(state) {
   if (m) usMarkiere(daten.sensoren, m, daten.abstandMin, new Date());
   const panel = document.getElementById(`us-${uid}-panel`);
   if (panel) {
-    const ohneOffen = Boolean(panel.querySelector(".us-ohne[open]"));
-    panel.innerHTML = usPanelHtml(daten, state.key, uid, state.richtung);
-    const ohne = panel.querySelector(".us-ohne");
-    if (ohne && ohneOffen) ohne.open = true;
+    const offen = [...panel.querySelectorAll("details")].map((d) => d.open);
+    panel.innerHTML = usPanelHtml(daten, state.key, uid, state.richtung, usInfoHtml(state.configdata));
+    panel.querySelectorAll("details").forEach((d, i) => { if (offen[i]) d.open = true; });
   }
   const legende = m ? usLegendeHtml(m, usStadtwerte(usBewertbare(daten), m.key), daten.abstandMin) : "";
   const legendeEl = document.getElementById(`us-${uid}-legende`);
