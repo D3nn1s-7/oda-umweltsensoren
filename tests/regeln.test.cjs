@@ -88,3 +88,17 @@ test("usSensorName", () => {
   assert.equal(c.usSensorName("Seehof"), "Seehof");
   assert.equal(c.usSensorName("Wetterstation Schöllbronn/Spessart"), "Wetterstation Schöllbronn/Spessart");
 });
+
+test("usEindeutigeNamen: gleiche Kurznamen behalten den Originalnamen", () => {
+  const liste = ["feinstaub-ost-01", "feinstaub-west-01", "swe-milesight-em300-0017"].map((name) => ({ name, anzeigename: c.usSensorName(name) }));
+  c.usEindeutigeNamen(liste);
+  assert.deepEqual(liste.map((x) => x.anzeigename), ["feinstaub-ost-01", "feinstaub-west-01", "Sensor 0017"]);
+});
+
+test("usFokusSelektor: alle data-us-Attribute des fokussierten Elements", () => {
+  assert.equal(c.usFokusSelektor({ attributes: [{ name: "class", value: "us-chip" }, { name: "data-us-key", value: "pm2_5" }] }), '[data-us-key="pm2_5"]');
+  assert.equal(c.usFokusSelektor({ attributes: [{ name: "data-us-sensor", value: 'a"b' }, { name: "data-us-aktion", value: "laden" }] }),
+    '[data-us-sensor="a\\"b"][data-us-aktion="laden"]');
+  assert.equal(c.usFokusSelektor({ attributes: [{ name: "class", value: "x" }] }), null);
+  assert.equal(c.usFokusSelektor(null), null);
+});

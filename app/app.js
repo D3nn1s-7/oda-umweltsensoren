@@ -257,6 +257,14 @@ function usSensorName(name) {
   return treffer ? `Sensor ${treffer[1]}` : text;
 }
 
+// Gleiche Kurznamen („ost-01“ und „west-01“ → „Sensor 01“) behalten ihren Originalnamen.
+function usEindeutigeNamen(sensoren) {
+  const anzahl = new Map();
+  for (const s of sensoren) anzahl.set(s.anzeigename, (anzahl.get(s.anzeigename) || 0) + 1);
+  for (const s of sensoren) if (anzahl.get(s.anzeigename) > 1) s.anzeigename = s.name;
+  return sensoren;
+}
+
 // ===========================================================================
 // Einordnung: Farben, UBA-Luftqualitätsindex, WHO, DWD-Klimatage, Texte
 // ===========================================================================
@@ -348,7 +356,7 @@ function usFeinstaubKennzahlen(punkte, key, abstandMin, jetzt) {
     mittel24h,
     who,
     ueberWho: mittel24h != null && who != null && mittel24h > who,
-    uba: abstandMin <= 60 && neueste ? usUbaKlasse(key, neueste.werte[key]) : null,
+    uba: abstandMin <= 60 && neueste && !usIstStill(neueste.t, abstandMin, jetzt) ? usUbaKlasse(key, neueste.werte[key]) : null,
   };
 }
 
@@ -370,6 +378,30 @@ function usHeuteSatz(werte, messgroesse) {
 
 const US_GLEICHZEITIG = 4;
 const US_LISTE_MAX = 30;
+const US_KANDIDATEN_MAX = 8;
+
+// Standort-Kandidaten in Prüfreihenfolge: „standort“/„location“ zuerst, dann Namen ohne
+// Ziffern (Listen wie „Messstationen“), dann nummerierte Tabellen; höchstens US_KANDIDATEN_MAX.
+function usKandidaten(ressourcen) {
+  const rang = (r) => (/standort|location/i.test(r.name) ? 0 : /\d/.test(r.name) ? 2 : 1);
+  return ressourcen.filter((r) => usIstStandortKandidat(r.name))
+    .sort((a, b) => rang(a) - rang(b))
+    .slice(0, US_KANDIDATEN_MAX);
+}
+
+// Erste lesbare Sensor-Tabelle unter den ersten drei: ein kaputter Sensor legt die Instanz nicht lahm.
+async function usErsteSonde(sensoren, sondiere) {
+  let ersterFehler = null;
+  for (const sensor of sensoren.slice(0, 3)) {
+    try {
+      return await sondiere(sensor);
+    } catch (fehler) {
+      if (fehler.name === "AbortError") throw fehler;
+      ersterFehler = ersterFehler || fehler;
+    }
+  }
+  throw ersterFehler;
+}
 const US_SONDE = { limit: 6, sort: "_id desc" };
 
 function usPruefeAbbruch(signal) {
@@ -458,8 +490,10 @@ function usWendeStandorteAn(sensoren, standort, standortKey) {
     sensor.lat = ort.lat;
     sensor.lon = ort.lon;
     sensor.zeit = ort.zeit != null ? usZeitBerlin(ort.zeit) : null;
-    sensor.werte = standortKey && ort.wert != null ? { [standortKey]: ort.wert } : {};
-    sensor.geladen = Boolean(standortKey);
+    if (standortKey) {
+      sensor.werte = ort.wert != null ? { [standortKey]: ort.wert } : {};
+      sensor.geladen = true;
+    }
   }
 }
 
@@ -491,20 +525,29 @@ async function usLadeUebersicht(paketUrl, configdata, { signal, jetzt = new Date
   const sonden = new Map();
   let standort = null;
 
-  // Sondierung der Standort-Kandidaten
-  const kandidaten = ressourcen.filter((r) => usIstStandortKandidat(r.name));
-  const kandidatErgebnisse = await usMitLimit(kandidaten, US_GLEICHZEITIG,
-    (r) => abruf(usDatastoreUrl(basis, { resource_id: r.id, ...US_SONDE })), { signal });
-  usPruefeAbbruch(signal);
-  kandidaten.forEach((r, i) => {
-    const e = kandidatErgebnisse[i];
-    if (!e.ok) throw e.fehler;
-    const spalten = usStandortSpalten(e.wert.fields);
-    if (spalten && !standort) standort = { ressource: r, spalten };
-    else sonden.set(r.id, usAusSondierung(e.wert));
-  });
+  // Sondierung der Standort-Kandidaten in Gruppen, bis eine Tabelle Koordinaten hat.
+  const kandidaten = usKandidaten(ressourcen);
+  let kandidatFehler = null;
+  for (let i = 0; i < kandidaten.length && !standort; i += US_GLEICHZEITIG) {
+    const gruppe = kandidaten.slice(i, i + US_GLEICHZEITIG);
+    const ergebnisse = await usMitLimit(gruppe, US_GLEICHZEITIG,
+      (r) => abruf(usDatastoreUrl(basis, { resource_id: r.id, ...US_SONDE })), { signal });
+    usPruefeAbbruch(signal);
+    gruppe.forEach((r, j) => {
+      const e = ergebnisse[j];
+      if (!e.ok) {
+        if (/standort|location/i.test(r.name)) kandidatFehler = kandidatFehler || e.fehler;
+        return;
+      }
+      const spalten = usStandortSpalten(e.wert.fields);
+      if (spalten && !standort) standort = { ressource: r, spalten };
+      else sonden.set(r.id, usAusSondierung(e.wert));
+    });
+  }
+  // Lädt eine ausdrücklich benannte Standort-Tabelle nicht, wäre die Liste statt der Karte falsch.
+  if (!standort && kandidatFehler) throw kandidatFehler;
 
-  const sensoren = ressourcen.filter((r) => !standort || r.id !== standort.ressource.id).map(usNeuerSensor);
+  const sensoren = usEindeutigeNamen(ressourcen.filter((r) => !standort || r.id !== standort.ressource.id).map(usNeuerSensor));
   const datenstand = {
     paket: { titel: String(paket.title || paket.name || ""), ort: usOrtAusPaket(paket),
       lizenz: String(paket.license_title || paket.license_id || ""), id: String(paket.name || paket.id || "") },
@@ -527,17 +570,24 @@ async function usLadeUebersicht(paketUrl, configdata, { signal, jetzt = new Date
     const tabelle = await abruf(usDatastoreUrl(basis, { resource_id: standort.ressource.id, limit: 5000 }));
     standort.records = tabelle.records || [];
     const info = standort.spalten.wertSpalte ? usSpaltenInfo(standort.spalten.wertSpalte) : null;
-    datenstand.standortKey = info ? info.key : null;
-    const erste = await sondiere(sensoren[0]);
-    datenstand.zeitspalte = erste.zeitspalte;
-    datenstand.abstandMin = erste.abstandMin;
-    usWendeStandorteAn(sensoren, standort, datenstand.standortKey);
-    datenstand.messgroessen = info
-      ? usMessgroessen([{ id: standort.spalten.wertSpalte }])
-      : usMessgroessen(erste.felder);
-  } else {
-    // Über 30 Sensoren nur den ersten, damit Messgrößen und Messabstand bekannt sind.
-    const zuLaden = sensoren.length <= US_LISTE_MAX ? sensoren : [sensoren[0]];
+    usWendeStandorteAn(sensoren, standort, info ? info.key : null);
+    if (!sensoren.some((s) => s.lat != null)) {
+      // Keine Zeile passt zu einem Sensor: Liste statt einer leeren Karte.
+      datenstand.modus = "liste";
+      datenstand.standortId = null;
+    } else if (info) {
+      datenstand.standortKey = info.key;
+      const erste = await usErsteSonde(sensoren, sondiere);
+      datenstand.zeitspalte = erste.zeitspalte;
+      datenstand.abstandMin = erste.abstandMin;
+      datenstand.messgroessen = usMessgroessen([{ id: standort.spalten.wertSpalte }]);
+    }
+  }
+  if (!datenstand.standortKey) {
+    // Werte aus den Sensor-Tabellen: bis 30 Sensoren alle, sonst nur die schon sondierten
+    // (mindestens einer, damit Messgrößen und Messabstand bekannt sind).
+    if (sensoren.length > US_LISTE_MAX) await usErsteSonde(sensoren, sondiere);
+    const zuLaden = sensoren.length <= US_LISTE_MAX ? sensoren : sensoren.filter((s) => sonden.has(s.id));
     const ergebnisse = await usMitLimit(zuLaden, US_GLEICHZEITIG, sondiere, { signal });
     usPruefeAbbruch(signal);
     zuLaden.forEach((sensor, i) => {
@@ -578,7 +628,8 @@ async function usAktualisiere(datenstand, configdata, { signal, jetzt = new Date
     const spalten = usStandortSpalten(tabelle.fields);
     if (!spalten) throw new Error("Die Standort-Tabelle enthält keine Koordinaten mehr.");
     usWendeStandorteAn(sensoren, { records: tabelle.records || [], spalten }, datenstand.standortKey);
-  } else {
+  }
+  if (!datenstand.standortKey) {
     const geladen = sensoren.filter((s) => s.geladen);
     const ergebnisse = await usMitLimit(geladen, US_GLEICHZEITIG,
       (s) => abruf(usDatastoreUrl(datenstand.basis, { resource_id: s.id, ...US_SONDE })), { signal });
@@ -854,6 +905,13 @@ function usMessgroesseZu(key) {
   return e ? { key: e.key, label: e.label, einheit: e.einheit, art: e.art } : null;
 }
 
+// Kopf der Detailkarte: Messzeit, Werte und „still“ aus der geladenen Sensor-Tabelle (Spec §4).
+function usDetailAnzeige(sensor, punkte, key, abstandMin, jetzt) {
+  const letzter = [...(punkte || [])].reverse().find((p) => typeof p.werte[key] === "number");
+  if (!letzter) return sensor;
+  return { ...sensor, werte: { ...sensor.werte, ...letzter.werte }, zeit: letzter.t, still: usIstStill(letzter.t, abstandMin, jetzt) };
+}
+
 function usDetailKopfHtml(sensor, messgroesse, werte) {
   const jetzt = new Date();
   let zuletzt = "noch keine Messung";
@@ -1010,6 +1068,7 @@ async function usZeigeDetail(state) {
     return;
   }
   const lauf = ++state.detailLauf;
+  const fokus = usMerkeFokus([el]);
   const haupt = sensoren[0];
   const vorlaeufig = state.detailKey || state.key;
   el.hidden = false;
@@ -1036,9 +1095,8 @@ async function usZeigeDetail(state) {
   }
   const m = usMessgroesseZu(key);
   const punkte = reihen[0].punkte;
-  const letzter = [...punkte].reverse().find((p) => typeof p.werte[key] === "number");
-  const anzeige = { ...haupt, werte: { ...(letzter ? letzter.werte : {}), ...haupt.werte } };
   const jetzt = new Date();
+  const anzeige = usDetailAnzeige(haupt, punkte, key, haupt.abstandMin ?? daten.abstandMin, jetzt);
   const kennzahlen = m.art === "temperatur"
     ? usKlimatage(punkte, key, jetzt)
     : m.art === "feinstaub" ? usFeinstaubKennzahlen(punkte, key, haupt.abstandMin ?? daten.abstandMin, jetzt) : null;
@@ -1064,6 +1122,7 @@ async function usZeigeDetail(state) {
     + (reihen.every((r) => !r.punkte.length) ? '<p class="us-leise">Für diesen Zeitraum liegen keine Messwerte vor.</p>' : "")
     + usKlimakartenHtml(kennzahlen, m);
   usZeichneChart(state, reihen, m);
+  usStelleFokusHer(fokus);
 }
 
 // ===========================================================================
@@ -1112,6 +1171,11 @@ function usZeitrafferBilder(reihen, key, ende) {
   return bilder;
 }
 
+// Messgröße des Zeitraffers: die der Standort-Tabelle, sonst die Startgröße.
+function usZeitrafferKey(daten) {
+  return daten.standortKey || daten.startKey;
+}
+
 function usZeitrafferAktuell(zustand, jetzt) {
   const zr = zustand.zeitraffer;
   return Boolean(zr && zr.geladenAm && jetzt.getTime() - zr.geladenAm.getTime() < 10 * 60000);
@@ -1119,7 +1183,7 @@ function usZeitrafferAktuell(zustand, jetzt) {
 
 // Sensoren so, wie sie im gewählten Bild aussehen (für Marker und Stadtmittel).
 function usBildSensoren(state, bild) {
-  const key = state.daten.standortKey;
+  const key = usZeitrafferKey(state.daten);
   return usBewertbare(state.daten).map((s) => {
     const wert = bild.werte.has(s.id) ? bild.werte.get(s.id) : null;
     return { ...s, werte: wert == null ? {} : { [key]: wert }, zeit: null, still: wert == null, auffaellig: bild.auffaellig.has(s.id) };
@@ -1130,7 +1194,7 @@ function usZeigeBild(state) {
   const zr = state.zeitraffer;
   if (!zr || !zr.offen || !zr.bilder) return;
   const bild = zr.bilder[zr.index];
-  const m = state.daten.messgroessen.find((x) => x.key === state.daten.standortKey);
+  const m = state.daten.messgroessen.find((x) => x.key === usZeitrafferKey(state.daten));
   if (!bild || !m) return;
   const sensoren = usBildSensoren(state, bild);
   const werte = usStadtwerte(sensoren, m.key);
@@ -1263,7 +1327,7 @@ async function usStarteZeitraffer(state) {
   }
   Object.assign(zr, {
     geladenAm: jetzt, reihen, fehlend: zr.gesamt - reihen.size,
-    bilder: usZeitrafferBilder(reihen, state.daten.standortKey, jetzt),
+    bilder: usZeitrafferBilder(reihen, usZeitrafferKey(state.daten), jetzt),
   });
   usZeichneZeitraffer(state);
   usSpieleZeitraffer(state);
@@ -1488,11 +1552,34 @@ function usBaueKarte(state) {
   else map.setView([51.16, 10.45], 6);
 }
 
+// Selektor aus allen data-us-Attributen, damit der Tastaturfokus das Neuzeichnen übersteht.
+function usFokusSelektor(el) {
+  const teile = [...((el && el.attributes) || [])].filter((a) => a.name.startsWith("data-us-"))
+    .map((a) => `[${a.name}=${JSON.stringify(a.value)}]`);
+  return teile.length ? teile.join("") : null;
+}
+
+function usMerkeFokus(behaelter) {
+  const aktiv = document.activeElement;
+  const box = behaelter.find((b) => b && aktiv && b.contains(aktiv));
+  return box ? { box, selektor: usFokusSelektor(aktiv) } : null;
+}
+
+// Nur wenn der Fokus beim Neuzeichnen verloren ging, nicht wenn er inzwischen woanders ist.
+function usStelleFokusHer(merk) {
+  const aktiv = document.activeElement;
+  if (!merk || !merk.selektor || (aktiv && aktiv !== document.body)) return;
+  const el = merk.box.querySelector(merk.selektor);
+  if (el) el.focus({ preventScroll: true });
+}
+
 function usZeichne(state) {
   const { uid, daten } = state;
   const m = usAktiveMessgroesse(state);
   if (m) usMarkiere(daten.sensoren, m, daten.abstandMin, new Date());
   const panel = document.getElementById(`us-${uid}-panel`);
+  const flaeche = document.getElementById(`us-${uid}-flaeche`);
+  const fokus = usMerkeFokus([panel, flaeche]);
   if (panel) {
     const offen = [...panel.querySelectorAll("details")].map((d) => d.open);
     panel.innerHTML = usPanelHtml(daten, state.key, uid, state.richtung, usInfoHtml(state.configdata));
@@ -1501,7 +1588,6 @@ function usZeichne(state) {
   const legende = m ? usLegendeHtml(m, usStadtwerte(usBewertbare(daten), m.key), daten.abstandMin) : "";
   const legendeEl = document.getElementById(`us-${uid}-legende`);
   if (legendeEl) legendeEl.innerHTML = legende;
-  const flaeche = document.getElementById(`us-${uid}-flaeche`);
   if (flaeche && m) {
     flaeche.innerHTML = `<div class="us-flaeche-innen"><div class="us-flaeche-kopf"><h2 class="us-flaeche-titel">Alle Sensoren</h2>`
       + `<div class="us-legende us-legende--inline">${legende}</div></div>${usListeHtml(daten.sensoren, m, uid)}</div>`;
@@ -1512,6 +1598,7 @@ function usZeichne(state) {
     const gewaehlt = state.auswahl.includes(el.dataset.usSensor);
     el.classList.toggle("is-gewaehlt", gewaehlt);
   });
+  usStelleFokusHer(fokus);
 }
 
 async function usWaehleSensor(state, id) {

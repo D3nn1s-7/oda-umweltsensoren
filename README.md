@@ -34,7 +34,7 @@ Die App richtet sich an Bürgerinnen und Bürger, die wissen möchten, wie warm 
 Die Datenquelle ist ein CKAN-Datensatz (`package_show`). Die App liest daraus:
 
 - **Sensortabellen:** jede DataStore-Ressource des Datensatzes (außer der Standort-Tabelle). Abgerufen über `datastore_search` mit `sort` und `limit`.
-- **Standort-Tabelle (optional):** eine DataStore-Ressource, deren Name `standort`, `location` oder `station` enthält und die Spalten `latitude`/`lat` und `longitude`/`lon` hat. Eine Zeile gehört zu dem Sensor, dessen Ressourcenname oder `/resource/<id>`-Link in einer Textspalte steht. Eine Messgrößen-Spalte (z. B. `aktuelle_temperatur`) liefert die aktuellen Werte für die Karte.
+- **Standort-Tabelle (optional):** eine DataStore-Ressource, deren Name `standort`, `location` oder `station` enthält und die Spalten `latitude`/`lat` und `longitude`/`lon` hat. Eine Zeile gehört zu dem Sensor, dessen Ressourcenname oder `/resource/<id>`-Link in einer Textspalte steht. Eine Messgrößen-Spalte (z. B. `aktuelle_temperatur`) liefert die aktuellen Werte für die Karte; fehlt sie, holt die App die Werte aus den Sensortabellen wie bei der Liste. Geprüft werden höchstens 8 Kandidaten, Namen mit `standort` oder `location` zuerst. Passt keine Zeile zu einem Sensor, zeigt die App die Liste.
 
 Erkannte Spalten (Groß- und Kleinschreibung egal):
 

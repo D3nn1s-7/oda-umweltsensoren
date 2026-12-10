@@ -43,3 +43,22 @@ test("usZeitTicks: volle Stunden bzw. Tage in Ortszeit", () => {
   assert.equal(t7.length, 7); assert.ok(t7.every((x) => x === "00:00"));
   assert.equal(c.usZeitTicks(ende - 720 * 3600000, ende, 720).length, 6);
 });
+
+test("usDetailAnzeige: Messzeit, Wert und still aus der Sensor-Tabelle", () => {
+  const jetzt = new Date("2026-12-10T10:05:00Z");
+  const sensor = { id: "a", zeit: new Date("2026-12-10T10:00:01Z"), werte: { temperatur: 7.8 }, still: false };
+  const punkte = [
+    { t: new Date("2026-12-10T09:49:00Z"), werte: { temperatur: 7.7, feuchte: 90 } },
+    { t: new Date("2026-12-10T09:59:00Z"), werte: { temperatur: 7.9, feuchte: 91 } },
+  ];
+  const a = c.usDetailAnzeige(sensor, punkte, "temperatur", 10, jetzt);
+  assert.equal(a.zeit.toISOString(), "2026-12-10T09:59:00.000Z");
+  assert.deepEqual(plain(a.werte), { temperatur: 7.9, feuchte: 91 });
+  assert.equal(a.still, false);
+  assert.equal(c.usDetailAnzeige({ ...sensor, zeit: null, still: true, werte: {} }, punkte, "temperatur", 10, jetzt).still, false);
+  const alt = [{ t: new Date("2026-12-08T09:00:00Z"), werte: { temperatur: 5 } }];
+  assert.equal(c.usDetailAnzeige(sensor, alt, "temperatur", 10, jetzt).still, true);
+  const leer = c.usDetailAnzeige(sensor, [], "temperatur", 10, jetzt);
+  assert.equal(leer.zeit.toISOString(), "2026-12-10T10:00:01.000Z");
+  assert.equal(leer.werte.temperatur, 7.8);
+});

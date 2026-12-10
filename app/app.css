@@ -1002,6 +1002,20 @@ body.us-dunkel .us-zr-spieler .btn-close {
   filter: invert(1);
 }
 
+/* Tablets: zwischen Panel und Knöpfen passt kein Titel; das Panel nennt App und Datensatz.
+   Die Überschrift bleibt für Screenreader erhalten. */
+@media (min-width: 768px) and (max-width: 1099.98px) {
+  .us-titelkarte {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
 /* Bei schmalen Desktops ist neben Panel und Detailkarte kein Platz. */
 @media (min-width: 768px) and (max-width: 1279.98px) {
   .us-app.mit-detail .us-zeitraffer {

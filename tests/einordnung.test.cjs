@@ -73,3 +73,8 @@ test("usOrtAusPaket / usHeuteSatz", () => {
     "Der höchste Wert liegt 0,4 µg/m³ über dem Mittel.");
   assert.equal(c.usHeuteSatz({ median: null, max: null }, TEMP), "");
 });
+
+test("usFeinstaubKennzahlen: keine UBA-Klasse für einen stillen Sensor", () => {
+  const alt = Array.from({ length: 24 }, (_, i) => ({ t: new Date(Date.UTC(2026, 11, 8, 9 - i)), werte: { pm2_5: 5 } }));
+  assert.equal(c.usFeinstaubKennzahlen(alt, "pm2_5", 60, new Date("2026-12-10T09:30:00Z")).uba, null);
+});
