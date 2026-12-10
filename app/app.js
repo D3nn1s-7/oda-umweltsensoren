@@ -601,16 +601,554 @@ async function usLadeSensorWert(datenstand, sensor, configdata, { signal, jetzt 
   return sensor;
 }
 
+// ===========================================================================
+// Ansicht: HTML-Bausteine
+// ===========================================================================
+
+const US_ICONS = {
+  sensor: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.5"/><path d="M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></svg>',
+  mond: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+  handy: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>',
+  menue: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>',
+};
+
+function usStellen(key) {
+  return key === "feuchte" || key === "luftdruck" ? 0 : 1;
+}
+
+function usWertText(wert, messgroesse) {
+  return `${usFormatZahl(wert, usStellen(messgroesse.key))} ${messgroesse.einheit}`;
+}
+
+function usZuletztText(sensor) {
+  if (!sensor.zeit) return "noch keine Messung";
+  return `zuletzt gemessen am ${usFormatDatum(sensor.zeit)} um ${usFormatUhrzeit(sensor.zeit)}`;
+}
+
+function usTextFarbe(hex) {
+  let text = String(hex || "");
+  if (/^#[0-9a-f]{3}$/i.test(text)) text = "#" + text.slice(1).split("").map((z) => z + z).join("");
+  if (!/^#[0-9a-f]{6}$/i.test(text)) return "#111827";
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(text.slice(i, i + 2), 16) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.55 ? "#111827" : "#ffffff";
+}
+
+function usMarkerFarbe(messgroesse, wert, werte, abstandMin) {
+  if (typeof wert !== "number" || !Number.isFinite(wert)) return "#9ca3af";
+  if (messgroesse.art === "temperatur") return usTemperaturFarbe(wert);
+  const uba = abstandMin <= 60 ? usUbaKlasse(messgroesse.key, wert) : null;
+  if (uba) return uba.farbe;
+  return usNeutralFarbe(wert, werte.min ?? wert, werte.max ?? wert);
+}
+
+// Sensoren, die für Stadtmittel, Spanne und Rangliste zählen können.
+function usBewertbare(datenstand) {
+  return datenstand.modus === "karte"
+    ? datenstand.sensoren.filter((s) => s.lat != null)
+    : datenstand.sensoren.filter((s) => s.geladen);
+}
+
+function usJetztHtml(werte, messgroesse, ort, stand) {
+  const titel = ort ? `Jetzt in ${escapeHtml(ort)}` : "Jetzt im Stadtmittel";
+  const kopf = `<div class="us-jetzt-titel">${titel} <span class="us-jetzt-groesse">· ${escapeHtml(messgroesse.label)}</span></div>`;
+  const aktiv = `${werte.aktiv} von ${werte.gesamt} Sensoren aktiv`;
+  if (werte.median == null) {
+    return `<div class="us-jetzt">${kopf}<div class="us-jetzt-leer">Keine aktuellen Messwerte</div><div class="us-jetzt-zeile">${aktiv}</div></div>`;
+  }
+  const teile = [`Spanne ${usFormatZahl(werte.min, usStellen(messgroesse.key))}–${usWertText(werte.max, messgroesse)}`];
+  if (stand) teile.push(`Stand ${usFormatUhrzeit(stand)}`);
+  teile.push(aktiv);
+  return `<div class="us-jetzt">${kopf}<div class="us-jetzt-zahl" title="Stadtmittel (Median der aktiven Sensoren)">${usWertText(werte.median, messgroesse)}</div><div class="us-jetzt-zeile">${teile.join(" · ")}</div></div>`;
+}
+
+function usRanglisteHtml(werte, messgroesse, richtung, uid) {
+  const labels = messgroesse.art === "temperatur" ? ["am wärmsten", "am kühlsten"] : ["höchste", "niedrigste"];
+  const umschalter = `<div class="us-umschalter" role="group" aria-labelledby="us-${uid}-rang-titel">${["hoch", "tief"].map((r, i) =>
+    `<button type="button" class="us-umschalter-knopf${r === richtung ? " is-aktiv" : ""}" data-us-richtung="${r}" aria-pressed="${r === richtung}">${labels[i]}</button>`).join("")}</div>`;
+  const titel = `<h2 class="us-abschnitt" id="us-${uid}-rang-titel">Rangliste</h2>`;
+  const liste = richtung === "tief" ? werte.tief : werte.hoch;
+  if (!liste.length) return `<div class="us-rangliste">${titel}${umschalter}<p class="us-leise">Keine aktiven Sensoren mit Wert.</p></div>`;
+  const key = messgroesse.key;
+  const abweichungen = liste.map((s) => s.werte[key] - werte.median);
+  const groesste = Math.max(0, ...abweichungen.map(Math.abs));
+  const eintraege = liste.map((s, i) => {
+    const d = abweichungen[i];
+    const breite = groesste > 0 ? Math.round((Math.abs(d) / groesste) * 100) : 0;
+    const vorzeichen = d > 0 ? "+" : d < 0 ? "−" : "±";
+    return `<li><button type="button" class="us-rang" data-us-sensor="${escapeHtml(s.id)}">`
+      + `<span class="us-rang-nr">${i + 1}</span>`
+      + `<span class="us-rang-name">${escapeHtml(s.anzeigename)}</span>`
+      + `<span class="us-rang-wert">${usWertText(s.werte[key], messgroesse)}</span>`
+      + `<span class="us-rang-balken${d < 0 ? " is-unter" : ""}"><span style="width:${breite}%"></span></span>`
+      + `<span class="us-rang-diff">${vorzeichen}${usFormatZahl(Math.abs(d), usStellen(key))}</span>`
+      + `</button></li>`;
+  });
+  return `<div class="us-rangliste">${titel}${umschalter}<ol class="us-rang-liste">${eintraege.join("")}</ol><p class="us-leise">Balken: Abweichung vom Stadtmittel</p></div>`;
+}
+
+function usMarkerHtml(sensor, messgroesse, farbe) {
+  const key = messgroesse.key;
+  const name = escapeHtml(sensor.anzeigename);
+  if (usMisstNicht(sensor, key)) return `<span class="us-marker us-marker--fehlt" title="${name}: misst das nicht">·</span>`;
+  if (sensor.still) return `<span class="us-marker us-marker--still" title="${name}: ${usZuletztText(sensor)}">–</span>`;
+  const wert = sensor.werte ? sensor.werte[key] : undefined;
+  if (typeof wert !== "number" || !Number.isFinite(wert)) return `<span class="us-marker us-marker--still" title="${name}: ohne Wert">–</span>`;
+  const text = usFormatZahl(wert, usStellen(key));
+  const einheit = escapeHtml(messgroesse.einheit);
+  if (sensor.auffaellig) {
+    return `<span class="us-marker us-marker--auffaellig" title="${name}: ${text} ${einheit} – weicht stark von den übrigen Sensoren ab">${text}</span>`;
+  }
+  return `<span class="us-marker" style="background:${escapeHtml(farbe)};color:${usTextFarbe(farbe)}" title="${name}: ${text} ${einheit}">${text}</span>`;
+}
+
+function usListeHtml(sensoren, messgroesse, uid) {
+  if (!sensoren.length) return "";
+  const key = messgroesse.key;
+  const werte = usStadtwerte(sensoren.filter((s) => s.geladen), key);
+  const kacheln = sensoren.map((s) => {
+    let marker;
+    let info;
+    if (!s.geladen) {
+      marker = '<span class="us-marker us-marker--leer">?</span>';
+      info = "Wert laden";
+    } else {
+      marker = usMarkerHtml(s, messgroesse, usMarkerFarbe(messgroesse, s.werte[key], werte, s.abstandMin ?? 60));
+      if (usMisstNicht(s, key)) info = "misst das nicht";
+      else if (s.still) info = usZuletztText(s);
+      else if (s.auffaellig) info = "Wert weicht stark ab – bitte prüfen";
+      else info = s.zeit ? `gemessen um ${usFormatUhrzeit(s.zeit)}` : "";
+    }
+    return `<li class="us-kachel"><button type="button" class="us-kachel-knopf" data-us-sensor="${escapeHtml(s.id)}">${marker}`
+      + `<span class="us-kachel-text"><span class="us-kachel-name">${escapeHtml(s.anzeigename)}</span>`
+      + `<span class="us-kachel-info">${escapeHtml(info)}</span></span></button></li>`;
+  });
+  return `<ul class="us-liste" aria-label="Sensoren">${kacheln.join("")}</ul>`;
+}
+
+function usChipsHtml(messgroessen, key, uid) {
+  const chip = (m) => `<button type="button" class="us-chip${m.key === key ? " is-aktiv" : ""}" data-us-key="${m.key}" aria-pressed="${m.key === key}">${escapeHtml(m.label)}</button>`;
+  const weitere = messgroessen.slice(4);
+  let mehr = "";
+  if (weitere.length) {
+    const gewaehlt = weitere.find((m) => m.key === key);
+    mehr = `<div class="dropdown"><button type="button" class="us-chip dropdown-toggle${gewaehlt ? " is-aktiv" : ""}" id="us-${uid}-weitere" data-bs-toggle="dropdown" aria-expanded="false">${gewaehlt ? escapeHtml(gewaehlt.label) : "Weitere"}</button>`
+      + `<ul class="dropdown-menu" aria-labelledby="us-${uid}-weitere">${weitere.map((m) =>
+        `<li><button type="button" class="dropdown-item" data-us-key="${m.key}">${escapeHtml(m.label)}</button></li>`).join("")}</ul></div>`;
+  }
+  return `<div class="us-chips" role="group" aria-label="Messgröße">${messgroessen.slice(0, 4).map(chip).join("")}${mehr}</div>`;
+}
+
+function usPanelHtml(datenstand, key, uid, richtung = "hoch") {
+  const messgroesse = datenstand.messgroessen.find((m) => m.key === key) || datenstand.messgroessen[0];
+  const kopf = `<div class="us-panel-kopf"><span class="us-panel-icon">${US_ICONS.sensor}</span><div>`
+    + `<div class="us-panel-name">Umweltsensoren</div><div class="us-panel-datensatz">${escapeHtml(datenstand.paket.titel)}</div></div></div>`;
+  const hinweis = '<p class="us-hinweis">Rohdaten, Orientierungswerte – keine amtliche Messung · <a href="#beschreibung">Über diese App</a></p>';
+  if (!messgroesse) {
+    return `<div class="us-panel">${kopf}<p class="us-leise">Der Datensatz enthält keine bekannten Messgrößen.</p>${hinweis}</div>`;
+  }
+  const werte = usStadtwerte(usBewertbare(datenstand), messgroesse.key);
+  const ort = datenstand.paket.ort;
+  const satz = usHeuteSatz(werte, messgroesse);
+  const heute = satz ? `<p class="us-heute"><strong>Heute${ort ? ` in ${escapeHtml(ort)}` : ""}:</strong> ${escapeHtml(satz)}</p>` : "";
+  const ohne = datenstand.modus === "karte" ? datenstand.sensoren.filter((s) => s.lat == null) : [];
+  const ohneHtml = ohne.length
+    ? `<details class="us-ohne"><summary>Ohne Standort (${ohne.length})</summary>${usListeHtml(ohne, messgroesse, uid)}</details>`
+    : "";
+  return `<div class="us-panel">${kopf}${datenstand.messgroessen.length > 1 ? usChipsHtml(datenstand.messgroessen, messgroesse.key, uid) : ""}`
+    + `${usJetztHtml(werte, messgroesse, ort, datenstand.stand)}${heute}${usRanglisteHtml(werte, messgroesse, richtung, uid)}${ohneHtml}${hinweis}</div>`;
+}
+
+function usLegendeHtml(messgroesse, werte, abstandMin = 60) {
+  const zustand = '<div class="us-legende-zustand"><span class="us-marker us-marker--still us-marker--mini">–</span> still'
+    + '<span class="us-marker us-marker--auffaellig us-marker--mini">·</span> auffällig</div>';
+  if (messgroesse.art === "temperatur") {
+    const von = US_TEMP_STOPS[0][0];
+    const spanne = US_TEMP_STOPS[US_TEMP_STOPS.length - 1][0] - von;
+    const lage = (t) => (((t - von) / spanne) * 100).toFixed(1);
+    const verlauf = US_TEMP_STOPS.map(([t, f]) => `${f} ${lage(t)}%`).join(", ");
+    const marken = [0, 25, 30, 35].map((t) => `<span style="left:${lage(t)}%">${t}°</span>`).join("");
+    return `<div class="us-legende-titel">Temperatur in °C</div><div class="us-skala" style="background:linear-gradient(to right, ${verlauf})"></div>`
+      + `<div class="us-skala-marken" aria-hidden="true">${marken}</div><div class="us-leise">0° Frost · 25° Sommertag · 30° heiß · 35° extrem</div>${zustand}`;
+  }
+  if (US_UBA_GRENZEN[messgroesse.key] && abstandMin <= 60) {
+    const grenzen = US_UBA_GRENZEN[messgroesse.key];
+    const klassen = US_UBA_KLASSEN.map(([klasse, farbe], i) => {
+      const bereich = i === 0 ? `0–${grenzen[0]}` : i < grenzen.length ? `${grenzen[i - 1] + 1}–${grenzen[i]}` : `> ${grenzen[grenzen.length - 1]}`;
+      return `<li><span class="us-farbfeld" style="background:${farbe}"></span>${klasse} <span class="us-leise">${bereich}</span></li>`;
+    }).join("");
+    return `<div class="us-legende-titel">${escapeHtml(messgroesse.label)} in µg/m³ · Luftqualitätsindex (UBA)</div><ul class="us-uba-liste">${klassen}</ul>${zustand}`;
+  }
+  const bereich = werte && werte.min != null
+    ? `${usFormatZahl(werte.min, usStellen(messgroesse.key))} – ${usWertText(werte.max, messgroesse)}`
+    : "keine aktuellen Werte";
+  return `<div class="us-legende-titel">${escapeHtml(messgroesse.label)}</div><div class="us-skala" style="background:linear-gradient(to right, ${US_NEUTRAL[0]}, ${US_NEUTRAL[1]})"></div>`
+    + `<div class="us-leise">${bereich}</div>${zustand}`;
+}
+
+// ===========================================================================
+// Ansicht: Zustand, Lebenszyklus, Karte, Liste, Licht aus, QR
+// ===========================================================================
+
+const usInstanzen = new Map();
+
+function usIstAktiv(state) {
+  return state.aktiv && state.root.isConnected && usInstanzen.get(state.root) === state;
+}
+
+function usEntferneModal(modal) {
+  const instanz = window.bootstrap && window.bootstrap.Modal ? window.bootstrap.Modal.getInstance(modal) : null;
+  if (instanz) {
+    instanz.hide();
+    instanz.dispose();
+  }
+  modal.remove();
+  if (!document.querySelector(".modal.show")) {
+    document.body.classList.remove("modal-open");
+    document.body.style.removeProperty("overflow");
+    document.body.style.removeProperty("padding-right");
+  }
+  document.querySelectorAll(".modal-backdrop").forEach((el) => el.remove());
+}
+
+function usAufraeumen(state) {
+  state.aktiv = false;
+  state.ac.abort();
+  clearInterval(state.timer);
+  if (state.zeitraffer) clearInterval(state.zeitraffer.timer);
+  if (state.chart) state.chart.destroy();
+  if (state.map) state.map.remove();
+  state.chart = null;
+  state.map = null;
+  state.marker.clear();
+  if (usInstanzen.get(state.root) === state) usInstanzen.delete(state.root);
+}
+
+function onPageLeave(page) {
+  usInstanzen.forEach(usAufraeumen);
+  const qr = document.getElementById("us-qr-modal");
+  if (qr) usEntferneModal(qr);
+  document.body.classList.remove("us-vollbild", "us-dunkel");
+}
+
+function usLeseDunkel() {
+  try {
+    return window.localStorage.getItem("us-dunkel") === "1";
+  } catch (_e) {
+    return false;
+  }
+}
+
+function usSchalteDunkel(state, knopf) {
+  state.dunkel = !state.dunkel;
+  document.body.classList.toggle("us-dunkel", state.dunkel);
+  knopf.setAttribute("aria-pressed", String(state.dunkel));
+  knopf.title = state.dunkel ? "Licht an" : "Licht aus";
+  try {
+    window.localStorage.setItem("us-dunkel", state.dunkel ? "1" : "0");
+  } catch (_e) {}
+}
+
+function usLadeElement(id, erzeuge, fertig) {
+  if (fertig && fertig()) return Promise.resolve();
+  const vorhanden = document.getElementById(id);
+  if (vorhanden && vorhanden.dataset.usStatus === "geladen") return Promise.resolve();
+  if (vorhanden && vorhanden.dataset.usStatus !== "fehler") {
+    return new Promise((ok, nein) => {
+      vorhanden.addEventListener("load", () => ok(), { once: true });
+      vorhanden.addEventListener("error", () => nein(new Error(`Datei konnte nicht geladen werden: ${id}`)), { once: true });
+    });
+  }
+  if (vorhanden) vorhanden.remove();
+  return new Promise((ok, nein) => {
+    const el = erzeuge();
+    el.id = id;
+    el.addEventListener("load", () => { el.dataset.usStatus = "geladen"; ok(); }, { once: true });
+    el.addEventListener("error", () => { el.dataset.usStatus = "fehler"; nein(new Error(`Datei konnte nicht geladen werden: ${id}`)); }, { once: true });
+    document.head.appendChild(el);
+  });
+}
+
+function usLadeSkript(id, src, fertig) {
+  return usLadeElement(id, () => Object.assign(document.createElement("script"), { src }), fertig);
+}
+
+function usLadeStil(id, href) {
+  return usLadeElement(id, () => Object.assign(document.createElement("link"), { rel: "stylesheet", href }));
+}
+
+function usLadeLeaflet() {
+  return Promise.all([
+    usLadeStil("us-leaflet-css", "vendor/leaflet/leaflet.css"),
+    usLadeSkript("us-leaflet-js", "vendor/leaflet/leaflet.js", () => typeof window.L !== "undefined"),
+  ]);
+}
+
+// Das Menü der Vorlage liegt im ausgeblendeten Kopf; es muss direkt unter <body> hängen.
+function usMenueNachBody() {
+  const menue = document.getElementById("offcanvasNavbar");
+  if (menue && menue.parentElement !== document.body) document.body.appendChild(menue);
+}
+
+async function usOeffneQr() {
+  let modal = document.getElementById("us-qr-modal");
+  if (!modal) {
+    modal = document.createElement("div");
+    modal.className = "modal us-qr-modal";
+    modal.id = "us-qr-modal";
+    modal.tabIndex = -1;
+    modal.setAttribute("aria-labelledby", "us-qr-titel");
+    modal.innerHTML = '<div class="modal-dialog modal-dialog-centered modal-sm"><div class="modal-content text-center">'
+      + '<div class="modal-header border-0 pb-0"><h2 class="h5 modal-title w-100" id="us-qr-titel">Auf dem Handy öffnen</h2>'
+      + '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Schließen"></button></div>'
+      + '<div class="modal-body pt-2" id="us-qr-inhalt"></div></div></div>';
+    document.body.appendChild(modal);
+  }
+  try {
+    await usLadeSkript("us-qrcode-js", "vendor/qrcode/qrcode.min.js", () => typeof window.qrcode === "function");
+  } catch (_e) {}
+  if (!modal.isConnected) return;
+  const url = window.location.href.split("#")[0] + "#startseite";
+  let svg = "";
+  if (typeof window.qrcode === "function") {
+    try {
+      const qr = window.qrcode(0, "M");
+      qr.addData(url);
+      qr.make();
+      svg = qr.createSvgTag({ scalable: true });
+    } catch (_e) {}
+  }
+  modal.querySelector("#us-qr-inhalt").innerHTML = '<p class="small text-secondary">Mit der Handykamera scannen, um diese Karte unterwegs zu öffnen.</p>'
+    + `<div class="us-qr-bild">${svg || '<p class="text-danger small">Der QR-Code konnte nicht erzeugt werden.</p>'}</div>`
+    + `<p class="small text-muted text-break mb-0">${escapeHtml(url)}</p>`;
+  if (window.bootstrap && window.bootstrap.Modal) window.bootstrap.Modal.getOrCreateInstance(modal).show();
+}
+
+function usAktiveMessgroesse(state) {
+  const m = state.daten.messgroessen;
+  return m.find((x) => x.key === state.key) || m[0] || null;
+}
+
+function usMeldung(state, text) {
+  const el = document.getElementById(`us-${state.uid}-meldung`);
+  if (el) el.textContent = text;
+}
+
+function usKartenPadding(state) {
+  const blatt = document.getElementById(`us-${state.uid}-blatt`);
+  if (window.matchMedia("(max-width: 767.98px)").matches) {
+    return { paddingTopLeft: [24, 72], paddingBottomRight: [24, (blatt ? blatt.offsetHeight : 0) + 24] };
+  }
+  return { paddingTopLeft: [(blatt ? blatt.offsetWidth + 16 : 0) + 32, 80], paddingBottomRight: [56, 32] };
+}
+
+function usFliegeZu(state, sensor) {
+  const map = state.map;
+  const { paddingTopLeft: [l, t], paddingBottomRight: [r, b] } = usKartenPadding(state);
+  const zoom = Math.max(map.getZoom(), 15);
+  const punkt = map.project([sensor.lat, sensor.lon], zoom).subtract(window.L.point((l - r) / 2, (t - b) / 2));
+  map.flyTo(map.unproject(punkt, zoom), zoom, { duration: 0.6 });
+}
+
+function usAktualisiereMarker(state) {
+  if (!state.map) return;
+  const m = usAktiveMessgroesse(state);
+  if (!m) return;
+  const werte = usStadtwerte(usBewertbare(state.daten), m.key);
+  for (const sensor of state.daten.sensoren) {
+    const marker = state.marker.get(sensor.id);
+    if (!marker) continue;
+    const gewaehlt = state.auswahl.includes(sensor.id);
+    const farbe = usMarkerFarbe(m, sensor.werte[m.key], werte, sensor.abstandMin ?? state.daten.abstandMin);
+    marker.setIcon(window.L.divIcon({
+      className: "us-divicon",
+      html: `<div class="us-pin${gewaehlt ? " us-pin--gewaehlt" : ""}">${usMarkerHtml(sensor, m, farbe)}</div>`,
+      iconSize: [0, 0],
+    }));
+    marker.setZIndexOffset(gewaehlt ? 1000 : sensor.still ? -100 : 0);
+  }
+}
+
+function usBaueKarte(state) {
+  const L = window.L;
+  const map = L.map(document.getElementById(`us-${state.uid}-karte`), { zoomControl: false });
+  L.control.zoom({ position: "bottomright" }).addTo(map);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>',
+  }).addTo(map);
+  state.map = map;
+  for (const sensor of state.daten.sensoren) {
+    if (sensor.lat == null) continue;
+    const marker = L.marker([sensor.lat, sensor.lon], { icon: L.divIcon({ className: "us-divicon", iconSize: [0, 0] }), title: sensor.anzeigename });
+    marker.on("click", () => usWaehleSensor(state, sensor.id));
+    marker.addTo(map);
+    state.marker.set(sensor.id, marker);
+  }
+  usAktualisiereMarker(state);
+  const punkte = [...state.marker.values()].map((mk) => mk.getLatLng());
+  if (punkte.length) map.fitBounds(L.latLngBounds(punkte), { ...usKartenPadding(state), maxZoom: 15 });
+  else map.setView([51.16, 10.45], 6);
+}
+
+function usZeichne(state) {
+  const { uid, daten } = state;
+  const m = usAktiveMessgroesse(state);
+  if (m) usMarkiere(daten.sensoren, m, daten.abstandMin, new Date());
+  const panel = document.getElementById(`us-${uid}-panel`);
+  if (panel) panel.innerHTML = usPanelHtml(daten, state.key, uid, state.richtung);
+  const legende = m ? usLegendeHtml(m, usStadtwerte(usBewertbare(daten), m.key), daten.abstandMin) : "";
+  const legendeEl = document.getElementById(`us-${uid}-legende`);
+  if (legendeEl) legendeEl.innerHTML = legende;
+  const flaeche = document.getElementById(`us-${uid}-flaeche`);
+  if (flaeche && m) {
+    flaeche.innerHTML = `<div class="us-flaeche-innen"><div class="us-flaeche-kopf"><h2 class="us-flaeche-titel">Alle Sensoren</h2>`
+      + `<div class="us-legende us-legende--inline">${legende}</div></div>${usListeHtml(daten.sensoren, m, uid)}</div>`;
+  }
+  usAktualisiereMarker(state);
+  document.querySelectorAll(`#us-${uid} [data-us-sensor]`).forEach((el) => {
+    const gewaehlt = state.auswahl.includes(el.dataset.usSensor);
+    el.classList.toggle("is-gewaehlt", gewaehlt);
+  });
+}
+
+async function usWaehleSensor(state, id) {
+  const sensor = state.daten.sensoren.find((s) => s.id === id);
+  if (!sensor) return;
+  if (!sensor.geladen) {
+    try {
+      await usLadeSensorWert(state.daten, sensor, state.configdata, { signal: state.ac.signal });
+    } catch (fehler) {
+      if (fehler.name === "AbortError" || !usIstAktiv(state)) return;
+      usMeldung(state, `Der Wert von ${sensor.anzeigename} konnte nicht geladen werden.`);
+      return;
+    }
+    if (!usIstAktiv(state)) return;
+  }
+  state.auswahl = [id];
+  usZeichne(state);
+  if (state.map && sensor.lat != null) usFliegeZu(state, sensor);
+}
+
+function usSchalteBlatt(state) {
+  const blatt = document.getElementById(`us-${state.uid}-blatt`);
+  if (!blatt) return;
+  const folge = { zu: "halb", halb: "ganz", ganz: "zu" };
+  blatt.dataset.hoehe = folge[blatt.dataset.hoehe] || "halb";
+}
+
+async function usAktualisiereAnsicht(state) {
+  if (!usIstAktiv(state) || document.visibilityState !== "visible") return;
+  try {
+    const neu = await usAktualisiere(state.daten, state.configdata, { signal: state.ac.signal });
+    if (!usIstAktiv(state)) return;
+    state.daten = neu;
+    usMeldung(state, "");
+    usZeichne(state);
+  } catch (fehler) {
+    if (fehler.name === "AbortError" || !usIstAktiv(state)) return;
+    const stand = state.daten.stand ? `vom Stand ${usFormatUhrzeit(state.daten.stand)}` : "vom letzten Abruf";
+    usMeldung(state, `Aktualisierung fehlgeschlagen – angezeigt werden die Werte ${stand}.`);
+  }
+}
+
+function usBindeEreignisse(state) {
+  const wurzel = document.getElementById(`us-${state.uid}`);
+  wurzel.addEventListener("click", (ev) => {
+    const ziel = ev.target.closest("[data-us-aktion],[data-us-key],[data-us-richtung],[data-us-sensor]");
+    if (!ziel || !wurzel.contains(ziel)) return;
+    const d = ziel.dataset;
+    if (d.usAktion === "dunkel") usSchalteDunkel(state, ziel);
+    else if (d.usAktion === "qr") usOeffneQr();
+    else if (d.usAktion === "blatt") usSchalteBlatt(state);
+    else if (d.usKey) {
+      state.key = d.usKey;
+      usZeichne(state);
+    } else if (d.usRichtung) {
+      state.richtung = d.usRichtung;
+      usZeichne(state);
+    } else if (d.usSensor) usWaehleSensor(state, d.usSensor);
+  });
+}
+
+async function usBaueAnsicht(state) {
+  const { uid, daten, configdata } = state;
+  const titel = String(configdata.titel || "Umweltsensoren");
+  const seitentitel = String(configdata.seitentitel || "");
+  const karte = daten.modus === "karte";
+  document.body.classList.add("us-vollbild");
+  document.body.classList.toggle("us-dunkel", state.dunkel);
+  usMenueNachBody();
+  state.root.innerHTML = `<div class="us-app" id="us-${uid}">`
+    + (karte
+      ? `<div class="us-karte" id="us-${uid}-karte" role="region" aria-label="Karte der Sensoren"></div>`
+      : `<div class="us-flaeche" id="us-${uid}-flaeche"></div>`)
+    + `<div class="us-titelkarte"><h1 class="us-titel">${escapeHtml(titel)}</h1>`
+    + `${seitentitel && seitentitel !== titel ? `<div class="us-untertitel">${escapeHtml(seitentitel)}</div>` : ""}</div>`
+    + '<div class="us-knoepfe">'
+    + `<button type="button" class="us-rund" data-us-aktion="dunkel" aria-pressed="${state.dunkel}" title="${state.dunkel ? "Licht an" : "Licht aus"}" aria-label="Licht aus">${US_ICONS.mond}</button>`
+    + `<button type="button" class="us-rund" data-us-aktion="qr" title="Aufs Handy" aria-label="Aufs Handy">${US_ICONS.handy}</button>`
+    + `<button type="button" class="us-rund" data-bs-toggle="offcanvas" data-bs-target="#offcanvasNavbar" aria-controls="offcanvasNavbar" title="Menü" aria-label="Menü">${US_ICONS.menue}</button>`
+    + "</div>"
+    + `<section class="us-blatt" id="us-${uid}-blatt" data-hoehe="halb" aria-label="Übersicht">`
+    + '<button type="button" class="us-griff" data-us-aktion="blatt" aria-label="Übersicht größer oder kleiner"><span></span></button>'
+    + `<div class="us-meldung" id="us-${uid}-meldung" role="status"></div>`
+    + `<div class="us-blatt-inhalt" id="us-${uid}-panel"></div></section>`
+    + (karte ? `<div class="us-legende" id="us-${uid}-legende"></div>` : "")
+    + "</div>";
+  usBindeEreignisse(state);
+  usZeichne(state);
+  if (karte) {
+    try {
+      await usLadeLeaflet();
+    } catch (fehler) {
+      if (!usIstAktiv(state)) return;
+      const el = document.getElementById(`us-${uid}-karte`);
+      if (el) el.innerHTML = '<div class="alert alert-warning m-3">Die Karte konnte nicht geladen werden.</div>';
+      return;
+    }
+    if (!usIstAktiv(state)) return;
+    usBaueKarte(state);
+  }
+  state.timer = setInterval(() => usAktualisiereAnsicht(state), 10 * 60 * 1000);
+}
+
 async function app(configdata = {}, enclosingHtmlDivElement) {
   if (!enclosingHtmlDivElement) {
     throw new Error("Der Inhaltsbereich der App wurde nicht gefunden.");
   }
+  const root = enclosingHtmlDivElement;
   const paketUrl = getOdasApiUrl(configdata, "datensatz");
   if (isKeineDatenquelleKonfiguriert(paketUrl)) {
-    enclosingHtmlDivElement.innerHTML = '<div class="alert alert-info" role="status">Es ist keine Datenquelle konfiguriert.</div>';
+    root.innerHTML = '<div class="alert alert-info" role="status">Es ist keine Datenquelle konfiguriert.</div>';
     return;
   }
-  enclosingHtmlDivElement.innerHTML = '<div class="alert alert-info" role="status">Es ist keine Datenquelle konfiguriert.</div>';
+  const alt = usInstanzen.get(root);
+  if (alt) usAufraeumen(alt);
+  const state = {
+    uid: Math.random().toString(36).slice(2, 8), root, configdata, aktiv: true, ac: new AbortController(),
+    daten: null, key: "", richtung: "hoch", auswahl: [], fenster: 24,
+    map: null, marker: new Map(), chart: null, timer: null, zeitraffer: null, dunkel: usLeseDunkel(),
+  };
+  usInstanzen.set(root, state);
+  root.innerHTML = '<div class="us-lade-hinweis" role="status"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Sensoren werden geladen …</div>';
+  let daten;
+  try {
+    daten = await usLadeUebersicht(paketUrl, configdata, { signal: state.ac.signal });
+  } catch (fehler) {
+    if (fehler.name === "AbortError" || !usIstAktiv(state)) return;
+    usAufraeumen(state);
+    renderOdasFehler(root, fehler, { url: paketUrl, erwarteterTyp: "ckan-ps" });
+    return;
+  }
+  if (!usIstAktiv(state)) return;
+  if (!daten.sensoren.length) {
+    usAufraeumen(state);
+    root.innerHTML = '<div class="alert alert-info" role="status">Der Datensatz enthält keine Sensortabellen.</div>';
+    return;
+  }
+  state.daten = daten;
+  state.key = daten.startKey;
+  await usBaueAnsicht(state);
 }
 
 function isOdasProxyEnabled(configdata = {}) {

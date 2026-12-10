@@ -1,10 +1,764 @@
-.generic-config-preview {
-  max-height: 32rem;
-  overflow: auto;
-  padding: 1rem;
-  border: 1px solid var(--bs-border-color);
-  border-radius: var(--bs-border-radius);
-  background: var(--bs-tertiary-bg);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+/*
+ * Umweltsensoren – App-CSS
+ * Vollbildkarte mit schwebenden Elementen (Vorbild oda-sehenswuerdigkeiten),
+ * „Licht aus“ dunkelt die Kacheln per Filter ab (Vorbild oda-burgen-sagen).
+ */
+
+/* --- Vollbild: Kopf und Fuß der Vorlage ausblenden ----------------------- */
+body.us-vollbild {
+  overflow: hidden !important;
+  margin: 0 !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+}
+
+body.us-vollbild > header,
+body.us-vollbild > footer {
+  display: none !important;
+}
+
+body.us-vollbild #main-content {
+  position: fixed !important;
+  inset: 0 !important;
+  max-width: none !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+.us-lade-hinweis {
+  padding: 2rem 0;
+  color: var(--bs-secondary-color);
+}
+
+/* --- Farben ------------------------------------------------------------- */
+.us-app {
+  --us-flaeche: rgba(255, 255, 255, 0.92);
+  --us-flaeche-fest: #ffffff;
+  --us-text: #17212b;
+  --us-leise: #5c6876;
+  --us-rand: rgba(23, 33, 43, 0.1);
+  --us-akzent: #0a7c74;
+  --us-akzent-weich: rgba(10, 124, 116, 0.1);
+  --us-warm: #e4572e;
+  --us-kalt: #2c7bb6;
+  --us-schatten: 0 12px 32px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);
+  position: relative;
+  width: 100%;
+  height: 100%;
+  color: var(--us-text);
+  font-variant-numeric: tabular-nums;
+}
+
+body.us-dunkel .us-app {
+  --us-flaeche: rgba(20, 25, 32, 0.9);
+  --us-flaeche-fest: #161b22;
+  --us-text: #e6edf3;
+  --us-leise: #9aa7b4;
+  --us-rand: rgba(255, 255, 255, 0.1);
+  --us-akzent: #3cc7bf;
+  --us-akzent-weich: rgba(60, 199, 191, 0.14);
+  --us-schatten: 0 12px 32px rgba(0, 0, 0, 0.5);
+  background: #0d1117;
+}
+
+/* --- Karte und Listenfläche --------------------------------------------- */
+.us-karte,
+.us-flaeche {
+  position: absolute;
+  inset: 0;
+}
+
+.us-karte {
+  background: #e6ecef;
+}
+
+body.us-dunkel .us-karte {
+  background: #1a2129;
+}
+
+body.us-dunkel .us-karte .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(195deg) brightness(0.72) saturate(0.45) contrast(0.9);
+}
+
+body.us-dunkel .us-app .leaflet-bar a {
+  background: #161b22;
+  color: #e6edf3;
+  border-color: #30363d;
+}
+
+body.us-dunkel .us-app .leaflet-control-attribution {
+  background: rgba(22, 27, 34, 0.8);
+  color: #9aa7b4;
+}
+
+body.us-dunkel .us-app .leaflet-control-attribution a {
+  color: #7cc7ff;
+}
+
+.us-flaeche {
+  overflow-y: auto;
+  padding: 84px 24px 24px 420px;
+  background: linear-gradient(180deg, #eaf2f1 0%, #f6f8f9 60%);
+}
+
+body.us-dunkel .us-flaeche {
+  background: #0d1117;
+}
+
+.us-flaeche-kopf {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.us-flaeche-titel {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* --- Titelkarte und Knöpfe ---------------------------------------------- */
+.us-titelkarte,
+.us-rund,
+.us-blatt,
+.us-legende {
+  background: var(--us-flaeche);
+  border: 1px solid var(--us-rand);
+  box-shadow: var(--us-schatten);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+}
+
+.us-titelkarte {
+  position: absolute;
+  z-index: 1000;
+  top: 16px;
+  left: calc(50% + 198px);
+  transform: translateX(-50%);
+  max-width: calc(100% - 396px - 340px);
+  padding: 8px 22px;
+  border-radius: 999px;
+  text-align: center;
+}
+
+.us-titel {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.us-untertitel {
+  font-size: 0.78rem;
+  color: var(--us-leise);
+}
+
+.us-knoepfe {
+  position: absolute;
+  z-index: 1000;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  gap: 8px;
+}
+
+.us-rund {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--us-text);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.us-rund:hover {
+  transform: translateY(-1px);
+}
+
+.us-rund[aria-pressed="true"] {
+  background: var(--us-akzent);
+  border-color: var(--us-akzent);
+  color: #0d1117;
+}
+
+.us-app button:focus-visible,
+.us-app a:focus-visible {
+  outline: 3px solid var(--us-akzent);
+  outline-offset: 2px;
+}
+
+/* --- Panel (Desktop links, Handy als Blatt) ----------------------------- */
+.us-blatt {
+  position: absolute;
+  z-index: 1001;
+  top: 16px;
+  left: 16px;
+  bottom: 16px;
+  width: 380px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.us-blatt-inhalt {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 18px 14px;
+}
+
+.us-griff {
+  display: none;
+}
+
+.us-meldung {
+  margin: 12px 16px 0;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #fff4e5;
+  color: #7a4300;
+  font-size: 0.8rem;
+}
+
+.us-meldung:empty {
+  display: none;
+}
+
+.us-panel-kopf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.us-panel-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #0a7c74, #33b6a6);
+  color: #fff;
+}
+
+.us-panel-name {
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.us-panel-datensatz {
+  font-size: 0.82rem;
+  color: var(--us-leise);
+}
+
+.us-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.us-chip {
+  padding: 4px 12px;
+  border: 1px solid var(--us-rand);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--us-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.us-chip:hover {
+  border-color: var(--us-akzent);
+}
+
+.us-chip.is-aktiv {
+  background: var(--us-akzent);
+  border-color: var(--us-akzent);
+  color: #fff;
+}
+
+body.us-dunkel .us-chip.is-aktiv {
+  color: #0d1117;
+}
+
+.us-jetzt {
+  margin-bottom: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--us-akzent-weich);
+}
+
+.us-jetzt-titel {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--us-akzent);
+}
+
+.us-jetzt-groesse {
+  color: var(--us-leise);
+  font-weight: 600;
+}
+
+.us-jetzt-zahl {
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.us-jetzt-leer {
+  margin: 4px 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.us-jetzt-zeile,
+.us-leise {
+  font-size: 0.76rem;
+  color: var(--us-leise);
+}
+
+.us-heute {
+  margin-bottom: 14px;
+  font-size: 0.86rem;
+}
+
+.us-abschnitt {
+  margin: 0 0 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--us-leise);
+}
+
+.us-umschalter {
+  display: inline-flex;
+  margin-bottom: 8px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--us-rand);
+}
+
+.us-umschalter-knopf {
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--us-leise);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.us-umschalter-knopf.is-aktiv {
+  background: var(--us-flaeche-fest);
+  color: var(--us-text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+}
+
+.us-rang-liste {
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.us-rang {
+  display: grid;
+  grid-template-areas: "nr name wert" "nr balken diff";
+  grid-template-columns: 20px 1fr auto;
+  gap: 3px 10px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--us-text);
+  text-align: left;
+}
+
+.us-rang:hover,
+.us-rang.is-gewaehlt {
+  background: var(--us-akzent-weich);
+}
+
+.us-rang-nr {
+  grid-area: nr;
+  align-self: center;
+  font-weight: 700;
+  color: var(--us-leise);
+}
+
+.us-rang-name {
+  grid-area: name;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.us-rang-wert {
+  grid-area: wert;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.us-rang-balken {
+  grid-area: balken;
+  align-self: center;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--us-rand);
+  overflow: hidden;
+}
+
+.us-rang-balken > span {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--us-warm);
+}
+
+.us-rang-balken.is-unter > span {
+  background: var(--us-kalt);
+}
+
+.us-rang-diff {
+  grid-area: diff;
+  font-size: 0.74rem;
+  color: var(--us-leise);
+  text-align: right;
+}
+
+.us-ohne {
+  margin-top: 12px;
+}
+
+.us-ohne summary {
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.us-ohne .us-liste {
+  grid-template-columns: 1fr;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.us-hinweis {
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--us-rand);
+  font-size: 0.75rem;
+  color: var(--us-leise);
+}
+
+.us-hinweis a {
+  color: var(--us-akzent);
+}
+
+/* --- Kartenpunkte ------------------------------------------------------- */
+.us-divicon {
+  background: none;
+  border: 0;
+}
+
+.us-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.us-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 24px;
+  padding: 0 6px;
+  border: 2px solid #fff;
+  border-radius: 12px;
+  background: #9ca3af;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s ease;
+}
+
+.us-marker--still,
+.us-marker--leer {
+  background: #cbd0d7;
+  color: #586271;
+}
+
+.us-marker--auffaellig {
+  background: #fff;
+  color: #7b8491;
+  border: 3px solid #8b939e;
+}
+
+.us-marker--fehlt {
+  min-width: 18px;
+  height: 18px;
+  background: #e5e7eb;
+  color: #9ca3af;
+  border-style: dashed;
+  border-color: #9ca3af;
+}
+
+.us-pin--gewaehlt .us-marker {
+  transform: scale(1.25);
+  box-shadow: 0 0 0 3px var(--us-akzent), 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+.leaflet-marker-icon:hover .us-marker {
+  transform: scale(1.12);
+}
+
+.us-marker--mini {
+  min-width: 20px;
+  height: 16px;
+  margin: 0 4px 0 10px;
+  padding: 0 3px;
+  border-width: 1px;
+  font-size: 0.6rem;
+  box-shadow: none;
+}
+
+.us-marker--mini:first-child {
+  margin-left: 0;
+}
+
+/* --- Legende ------------------------------------------------------------ */
+.us-legende {
+  position: absolute;
+  z-index: 1000;
+  top: 72px;
+  right: 16px;
+  width: 236px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-size: 0.76rem;
+}
+
+.us-legende:empty {
+  display: none;
+}
+
+.us-legende--inline {
+  position: static;
+  width: 260px;
+  box-shadow: none;
+}
+
+.us-legende-titel {
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+.us-skala {
+  height: 10px;
+  border-radius: 5px;
+}
+
+.us-skala-marken {
+  position: relative;
+  height: 16px;
+}
+
+.us-skala-marken span {
+  position: absolute;
+  top: 2px;
+  transform: translateX(-50%);
+  font-size: 0.68rem;
+  color: var(--us-leise);
+}
+
+.us-uba-liste {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.us-farbfeld {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 3px;
+  vertical-align: -2px;
+}
+
+.us-legende-zustand {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+  color: var(--us-leise);
+}
+
+/* --- Liste (ohne Standort-Tabelle) ---------------------------------------- */
+.us-liste {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.us-kachel-knopf {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--us-rand);
+  border-radius: 14px;
+  background: var(--us-flaeche-fest);
+  color: var(--us-text);
+  text-align: left;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.us-kachel-knopf:hover {
+  border-color: var(--us-akzent);
+}
+
+.us-kachel-knopf.is-gewaehlt {
+  border-color: var(--us-akzent);
+  box-shadow: 0 0 0 2px var(--us-akzent);
+}
+
+.us-kachel-name {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.us-kachel-info {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--us-leise);
+}
+
+/* --- QR-Dialog ---------------------------------------------------------- */
+.us-qr-bild svg {
+  width: 200px;
+  height: 200px;
+}
+
+/* --- Handy: Panel als Blatt von unten ------------------------------------ */
+@media (max-width: 767.98px) {
+  .us-titelkarte {
+    top: 12px;
+    left: 12px;
+    right: auto;
+    max-width: calc(100% - 172px);
+    transform: none;
+    padding: 8px 14px;
+    border-radius: 14px;
+    text-align: left;
+  }
+
+  .us-titel {
+    font-size: 0.95rem;
+  }
+
+  .us-knoepfe {
+    top: 12px;
+    right: 12px;
+    gap: 6px;
+  }
+
+  .us-rund {
+    width: 42px;
+    height: 42px;
+  }
+
+  .us-blatt {
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    height: 45vh;
+    height: 45dvh;
+    border-radius: 20px 20px 0 0;
+    transition: height 0.25s ease;
+  }
+
+  .us-blatt[data-hoehe="zu"] {
+    height: 72px;
+  }
+
+  .us-blatt[data-hoehe="ganz"] {
+    height: 85vh;
+    height: 85dvh;
+  }
+
+  .us-griff {
+    display: block;
+    flex: none;
+    width: 100%;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .us-griff span {
+    display: block;
+    width: 44px;
+    height: 5px;
+    margin: 9px auto;
+    border-radius: 3px;
+    background: var(--us-leise);
+    opacity: 0.5;
+  }
+
+  .us-blatt-inhalt {
+    padding-top: 4px;
+  }
+
+  .us-legende {
+    top: 66px;
+    right: 12px;
+    width: 180px;
+    font-size: 0.7rem;
+  }
+
+  .us-legende--inline {
+    width: 100%;
+  }
+
+  .us-flaeche {
+    padding: 72px 12px calc(45vh + 12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .us-rund,
+  .us-marker,
+  .us-blatt {
+    transition: none;
+  }
 }
