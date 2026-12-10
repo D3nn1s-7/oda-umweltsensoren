@@ -364,6 +364,243 @@ function usHeuteSatz(werte, messgroesse) {
   return `Der höchste Wert liegt ${abstand} ${messgroesse.einheit} über dem Mittel.`;
 }
 
+// ===========================================================================
+// Laden: Übersicht mit wenigen Abrufen, Aktualisieren, Nachladen
+// ===========================================================================
+
+const US_GLEICHZEITIG = 4;
+const US_LISTE_MAX = 30;
+const US_SONDE = { limit: 6, sort: "_id desc" };
+
+function usPruefeAbbruch(signal) {
+  if (signal && signal.aborted) {
+    const fehler = new Error("Der Abruf wurde abgebrochen.");
+    fehler.name = "AbortError";
+    throw fehler;
+  }
+}
+
+async function usAbruf(url, configdata, signal) {
+  const json = await fetchOdasJson(url, configdata, { signal });
+  if (!json || json.success === false) {
+    throw new Error((json && json.error && json.error.message) || "CKAN-Fehler");
+  }
+  return json.result;
+}
+
+async function usMitLimit(eintraege, max, fn, { signal, onFortschritt } = {}) {
+  const ergebnis = new Array(eintraege.length);
+  let naechster = 0;
+  let fertig = 0;
+  async function arbeiter() {
+    while (naechster < eintraege.length && !(signal && signal.aborted)) {
+      const i = naechster++;
+      try {
+        ergebnis[i] = { ok: true, wert: await fn(eintraege[i], i) };
+      } catch (fehler) {
+        ergebnis[i] = { ok: false, fehler };
+      }
+      fertig++;
+      if (onFortschritt) onFortschritt(fertig, eintraege.length);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(max, eintraege.length) }, arbeiter));
+  return ergebnis;
+}
+
+// Wertet eine Sondierung (neueste Zeilen zuerst) einer Sensor-Tabelle aus.
+function usAusSondierung(result) {
+  const felder = (result && result.fields) || [];
+  const zeilen = (result && result.records) || [];
+  const zeitspalte = usZeitspalte(felder);
+  const spalten = {};
+  for (const m of usMessgroessen(felder)) spalten[m.key] = m.spalte;
+  const neueste = zeilen[0] || null;
+  const werte = {};
+  if (neueste) {
+    for (const [key, spalte] of Object.entries(spalten)) {
+      const zahl = usZahl(neueste[spalte]);
+      if (zahl != null) werte[key] = zahl;
+    }
+  }
+  const zeiten = zeitspalte ? zeilen.map((z) => usZeitUtc(z[zeitspalte])).filter(Boolean) : [];
+  return {
+    felder, zeitspalte, spalten, werte,
+    zeit: neueste && zeitspalte ? usZeitUtc(neueste[zeitspalte]) : null,
+    abstandMin: usMessabstandMin(zeiten),
+  };
+}
+
+function usUebernimmSondierung(sensor, sonde) {
+  sensor.werte = sonde.werte;
+  sensor.zeit = sonde.zeit;
+  sensor.spalten = sonde.spalten;
+  sensor.zeitspalte = sonde.zeitspalte;
+  sensor.abstandMin = sonde.abstandMin;
+  sensor.geladen = true;
+}
+
+function usNeuerSensor(ressource) {
+  return {
+    id: ressource.id, name: ressource.name, anzeigename: usSensorName(ressource.name),
+    lat: null, lon: null, werte: {}, zeit: null, abstandMin: null, spalten: null, zeitspalte: null,
+    still: false, auffaellig: false, geladen: false,
+  };
+}
+
+// Übernimmt Werte, Zeiten und Koordinaten aus der Standort-Tabelle.
+function usWendeStandorteAn(sensoren, standort, standortKey) {
+  const ressourcen = sensoren.map((s) => ({ id: s.id, name: s.name }));
+  const { zuordnung } = usOrdneStandorteZu(standort.records, standort.spalten, ressourcen);
+  for (const sensor of sensoren) {
+    const ort = zuordnung.get(sensor.id);
+    if (!ort) continue;
+    sensor.lat = ort.lat;
+    sensor.lon = ort.lon;
+    sensor.zeit = ort.zeit != null ? usZeitBerlin(ort.zeit) : null;
+    sensor.werte = standortKey && ort.wert != null ? { [standortKey]: ort.wert } : {};
+    sensor.geladen = Boolean(standortKey);
+  }
+}
+
+function usJuengsteZeit(sensoren) {
+  let stand = null;
+  for (const s of sensoren) if (!s.still && s.zeit && (!stand || s.zeit > stand)) stand = s.zeit;
+  return stand;
+}
+
+function usStartKey(messgroessen) {
+  const keys = messgroessen.map((m) => m.key);
+  if (keys.includes("pm2_5")) return "pm2_5";
+  if (keys.includes("temperatur")) return "temperatur";
+  return keys[0] || "";
+}
+
+async function usLadeUebersicht(paketUrl, configdata, { signal, jetzt = new Date() } = {}) {
+  let abfragen = 0;
+  const abruf = (url) => {
+    usPruefeAbbruch(signal);
+    abfragen++;
+    return usAbruf(url, configdata, signal);
+  };
+  const basis = usCkanBasis(paketUrl);
+  if (!basis) throw new Error("Die Datensatz-API muss eine CKAN-Adresse mit „package_show?id=“ sein.");
+
+  const paket = await abruf(paketUrl);
+  const ressourcen = usDatastoreRessourcen(paket);
+  const sonden = new Map();
+  let standort = null;
+
+  // Sondierung der Standort-Kandidaten
+  const kandidaten = ressourcen.filter((r) => usIstStandortKandidat(r.name));
+  const kandidatErgebnisse = await usMitLimit(kandidaten, US_GLEICHZEITIG,
+    (r) => abruf(usDatastoreUrl(basis, { resource_id: r.id, ...US_SONDE })), { signal });
+  usPruefeAbbruch(signal);
+  kandidaten.forEach((r, i) => {
+    const e = kandidatErgebnisse[i];
+    if (!e.ok) throw e.fehler;
+    const spalten = usStandortSpalten(e.wert.fields);
+    if (spalten && !standort) standort = { ressource: r, spalten };
+    else sonden.set(r.id, usAusSondierung(e.wert));
+  });
+
+  const sensoren = ressourcen.filter((r) => !standort || r.id !== standort.ressource.id).map(usNeuerSensor);
+  const datenstand = {
+    paket: { titel: String(paket.title || paket.name || ""), ort: usOrtAusPaket(paket),
+      lizenz: String(paket.license_title || paket.license_id || ""), id: String(paket.name || paket.id || "") },
+    basis, modus: standort ? "karte" : "liste", standortKey: null, standortId: standort ? standort.ressource.id : null,
+    messgroessen: [], startKey: "", sensoren, abstandMin: 10, zeitspalte: null, stand: null, abfragen: 0,
+  };
+  if (!sensoren.length) {
+    datenstand.abfragen = abfragen;
+    return datenstand;
+  }
+
+  const sondiere = async (sensor) => {
+    const sonde = sonden.get(sensor.id)
+      || usAusSondierung(await abruf(usDatastoreUrl(basis, { resource_id: sensor.id, ...US_SONDE })));
+    sonden.set(sensor.id, sonde);
+    return sonde;
+  };
+
+  if (standort) {
+    const tabelle = await abruf(usDatastoreUrl(basis, { resource_id: standort.ressource.id, limit: 5000 }));
+    standort.records = tabelle.records || [];
+    const info = standort.spalten.wertSpalte ? usSpaltenInfo(standort.spalten.wertSpalte) : null;
+    datenstand.standortKey = info ? info.key : null;
+    const erste = await sondiere(sensoren[0]);
+    datenstand.zeitspalte = erste.zeitspalte;
+    datenstand.abstandMin = erste.abstandMin;
+    usWendeStandorteAn(sensoren, standort, datenstand.standortKey);
+    datenstand.messgroessen = info
+      ? usMessgroessen([{ id: standort.spalten.wertSpalte }])
+      : usMessgroessen(erste.felder);
+  } else {
+    // Über 30 Sensoren nur den ersten, damit Messgrößen und Messabstand bekannt sind.
+    const zuLaden = sensoren.length <= US_LISTE_MAX ? sensoren : [sensoren[0]];
+    const ergebnisse = await usMitLimit(zuLaden, US_GLEICHZEITIG, sondiere, { signal });
+    usPruefeAbbruch(signal);
+    zuLaden.forEach((sensor, i) => {
+      if (ergebnisse[i].ok) usUebernimmSondierung(sensor, ergebnisse[i].wert);
+    });
+    const geladen = sensoren.filter((s) => s.geladen);
+    if (!geladen.length) throw ergebnisse[0].fehler;
+    datenstand.zeitspalte = geladen[0].zeitspalte;
+    datenstand.abstandMin = geladen[0].abstandMin;
+    const anzahl = new Map();
+    for (const s of geladen) for (const key of Object.keys(s.spalten)) anzahl.set(key, (anzahl.get(key) || 0) + 1);
+    datenstand.messgroessen = US_SPALTEN
+      .filter((e) => (anzahl.get(e.key) || 0) * 2 >= geladen.length && anzahl.has(e.key))
+      .map((e) => {
+        const traeger = geladen.find((s) => s.spalten[e.key]);
+        return { key: e.key, label: e.label, einheit: e.einheit, art: e.art, spalte: traeger.spalten[e.key] };
+      });
+  }
+
+  datenstand.startKey = datenstand.standortKey || usStartKey(datenstand.messgroessen);
+  const start = datenstand.messgroessen.find((m) => m.key === datenstand.startKey);
+  usMarkiere(sensoren, start, datenstand.abstandMin, jetzt);
+  datenstand.stand = usJuengsteZeit(sensoren);
+  datenstand.abfragen = abfragen;
+  return datenstand;
+}
+
+async function usAktualisiere(datenstand, configdata, { signal, jetzt = new Date() } = {}) {
+  let abfragen = 0;
+  const abruf = (url) => {
+    usPruefeAbbruch(signal);
+    abfragen++;
+    return usAbruf(url, configdata, signal);
+  };
+  const sensoren = datenstand.sensoren.map((s) => ({ ...s, werte: { ...s.werte } }));
+  if (datenstand.modus === "karte") {
+    const tabelle = await abruf(usDatastoreUrl(datenstand.basis, { resource_id: datenstand.standortId, limit: 5000 }));
+    const spalten = usStandortSpalten(tabelle.fields);
+    if (!spalten) throw new Error("Die Standort-Tabelle enthält keine Koordinaten mehr.");
+    usWendeStandorteAn(sensoren, { records: tabelle.records || [], spalten }, datenstand.standortKey);
+  } else {
+    const geladen = sensoren.filter((s) => s.geladen);
+    const ergebnisse = await usMitLimit(geladen, US_GLEICHZEITIG,
+      (s) => abruf(usDatastoreUrl(datenstand.basis, { resource_id: s.id, ...US_SONDE })), { signal });
+    usPruefeAbbruch(signal);
+    const fehler = ergebnisse.find((e) => !e.ok);
+    if (fehler) throw fehler.fehler;
+    geladen.forEach((s, i) => usUebernimmSondierung(s, usAusSondierung(ergebnisse[i].wert)));
+  }
+  const start = datenstand.messgroessen.find((m) => m.key === datenstand.startKey);
+  usMarkiere(sensoren, start, datenstand.abstandMin, jetzt);
+  return { ...datenstand, sensoren, stand: usJuengsteZeit(sensoren), abfragen: datenstand.abfragen + abfragen };
+}
+
+async function usLadeSensorWert(datenstand, sensor, configdata, { signal, jetzt = new Date() } = {}) {
+  usPruefeAbbruch(signal);
+  const result = await usAbruf(usDatastoreUrl(datenstand.basis, { resource_id: sensor.id, ...US_SONDE }), configdata, signal);
+  usUebernimmSondierung(sensor, usAusSondierung(result));
+  sensor.still = usIstStill(sensor.zeit, sensor.abstandMin ?? datenstand.abstandMin, jetzt);
+  datenstand.abfragen += 1;
+  return sensor;
+}
+
 async function app(configdata = {}, enclosingHtmlDivElement) {
   if (!enclosingHtmlDivElement) {
     throw new Error("Der Inhaltsbereich der App wurde nicht gefunden.");
