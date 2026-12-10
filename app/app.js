@@ -786,6 +786,272 @@ function usLegendeHtml(messgroesse, werte, abstandMin = 60) {
 }
 
 // ===========================================================================
+// Detail: Verlauf, Vergleich, Klimatag-Karten
+// ===========================================================================
+
+const US_VERGLEICHSFARBEN = ["#0d6efd", "#d63384", "#fd7e14"];
+const US_FENSTER = [[24, "24 h"], [168, "7 Tage"], [720, "30 Tage"]];
+const US_AUFFAELLIG_TEXT = "Wert weicht stark von den übrigen Sensoren ab – möglicherweise in einem Gebäude oder in der Sonne. Bitte prüfen.";
+
+async function usLadeReihe(datenstand, sensor, stunden, configdata, { signal, jetzt = new Date() } = {}) {
+  const zeitspalte = sensor.zeitspalte ?? datenstand.zeitspalte;
+  const abstand = sensor.abstandMin ?? datenstand.abstandMin;
+  const result = await usAbruf(usDatastoreUrl(datenstand.basis, {
+    resource_id: sensor.id,
+    limit: usLimitFuer(Math.max(stunden, 48), abstand),
+    sort: zeitspalte ? `"${zeitspalte}" desc` : "_id desc",
+  }), configdata, signal);
+  datenstand.abfragen += 1;
+  const felder = result.fields || [];
+  const spalten = {};
+  for (const m of usMessgroessen(felder)) spalten[m.key] = m.spalte;
+  sensor.spalten = spalten;
+  sensor.zeitspalte = usZeitspalte(felder);
+  if (!sensor.zeitspalte) return [];
+  const punkte = [];
+  for (const zeile of result.records || []) {
+    const t = usZeitUtc(zeile[sensor.zeitspalte]);
+    if (!t) continue;
+    const werte = {};
+    for (const [key, spalte] of Object.entries(spalten)) {
+      const zahl = usZahl(zeile[spalte]);
+      if (zahl != null) werte[key] = zahl;
+    }
+    punkte.push({ t, werte });
+  }
+  return punkte.sort((a, b) => a.t - b.t);
+}
+
+function usChartDaten(reihen, key, stunden, jetzt) {
+  return {
+    datasets: reihen.map(({ sensor, punkte }, i) => ({
+      label: sensor.anzeigename,
+      data: usSchneideFenster(punkte, stunden, jetzt)
+        .filter((p) => typeof p.werte[key] === "number")
+        .map((p) => ({ x: p.t.getTime(), y: p.werte[key] })),
+      borderColor: US_VERGLEICHSFARBEN[i % US_VERGLEICHSFARBEN.length],
+    })),
+  };
+}
+
+function usMessgroesseZu(key) {
+  const e = US_SPALTEN.find((x) => x.key === key);
+  return e ? { key: e.key, label: e.label, einheit: e.einheit, art: e.art } : null;
+}
+
+function usDetailKopfHtml(sensor, messgroesse, werte) {
+  const jetzt = new Date();
+  let zuletzt = "noch keine Messung";
+  if (sensor.zeit) {
+    zuletzt = usFormatDatum(sensor.zeit) === usFormatDatum(jetzt)
+      ? `zuletzt gemessen ${usFormatUhrzeit(sensor.zeit)}`
+      : `zuletzt gemessen am ${usFormatDatum(sensor.zeit)}, ${usFormatUhrzeit(sensor.zeit)}`;
+  }
+  const wert = sensor.werte ? sensor.werte[messgroesse.key] : undefined;
+  const hatWert = typeof wert === "number" && Number.isFinite(wert);
+  let abweichung = "";
+  if (hatWert && !sensor.still && werte && werte.median != null) {
+    const d = wert - werte.median;
+    const zeichen = d > 0 ? "+" : d < 0 ? "−" : "±";
+    abweichung = `<div class="us-detail-abweichung">${zeichen}${usWertText(Math.abs(d), messgroesse)} zum Stadtmittel</div>`;
+  }
+  let hinweis = "";
+  if (sensor.still) hinweis = '<p class="us-detail-hinweis">liefert keine aktuellen Werte</p>';
+  else if (sensor.auffaellig) hinweis = `<p class="us-detail-hinweis is-auffaellig">${US_AUFFAELLIG_TEXT}</p>`;
+  return `<div class="us-detail-kopf"><h2 class="us-detail-name">${escapeHtml(sensor.anzeigename)}</h2>`
+    + `<div class="us-detail-zeit">${zuletzt}</div>`
+    + `<div class="us-detail-wert">${hatWert ? usWertText(wert, messgroesse) : "–"}</div>${abweichung}${hinweis}</div>`;
+}
+
+function usSchwellenbalken(wert, von, bis, schwellen, farbe) {
+  const lage = (x) => Math.min(100, Math.max(0, ((x - von) / (bis - von)) * 100)).toFixed(1);
+  const marken = schwellen.map((s) => `<span class="us-schwelle" style="left:${lage(s)}%"></span>`).join("");
+  const fuellung = wert == null ? "" : `<span class="us-balken-fuellung" style="width:${lage(wert)}%;background:${farbe}"></span>`;
+  return `<div class="us-balken" aria-hidden="true">${fuellung}${marken}</div>`;
+}
+
+function usKlimakarte(titel, wertText, balken, text, erreicht) {
+  return `<div class="us-klimakarte${erreicht ? " is-erreicht" : ""}"><div class="us-klimakarte-titel">${titel}</div>`
+    + `<div class="us-klimakarte-wert">${wertText}</div>${balken}<div class="us-klimakarte-text">${text}</div></div>`;
+}
+
+function usKlimakartenHtml(kennzahlen, messgroesse) {
+  if (!kennzahlen) return "";
+  const m = messgroesse;
+  const text = (wert) => (wert == null ? "noch keine Daten" : usWertText(wert, m));
+  if (m.art === "temperatur") {
+    const k = kennzahlen;
+    const tag = k.heisserTag ? "heißer Tag (ab 30 °C)" : k.sommertag ? "Sommertag (ab 25 °C)" : "kein Sommertag (ab 25 °C)";
+    const karten = [
+      usKlimakarte("Heute bisher höchster Wert", text(k.heuteMax),
+        usSchwellenbalken(k.heuteMax, -10, 40, [25, 30], k.heuteMax == null ? "" : usTemperaturFarbe(k.heuteMax)),
+        k.heuteMax == null ? "" : tag, k.sommertag),
+      usKlimakarte("Letzte Nacht tiefster Wert", text(k.nachtMin),
+        usSchwellenbalken(k.nachtMin, -10, 30, [20], k.nachtMin == null ? "" : usTemperaturFarbe(k.nachtMin)),
+        k.nachtMin == null ? "18–06 Uhr UTC" : k.tropennacht ? "Tropennacht (ab 20 °C)" : "keine Tropennacht (ab 20 °C)", k.tropennacht),
+    ];
+    if (k.frost) karten.push(usKlimakarte("Frost heute", "unter 0 °C", "", "tiefster Wert heute unter 0 °C", true));
+    return `<div class="us-klimakarten">${karten.join("")}</div>`;
+  }
+  if (m.art === "feinstaub") {
+    const k = kennzahlen;
+    const karten = [];
+    if (k.who != null) {
+      karten.push(usKlimakarte("Mittel der letzten 24 h", text(k.mittel24h),
+        usSchwellenbalken(k.mittel24h, 0, k.who * 2, [k.who], k.ueberWho ? "#FF5050" : "#50CCAA"),
+        `WHO-Richtwert ${usFormatZahl(k.who, 0)} ${m.einheit}: ${k.mittel24h == null ? "noch keine Daten" : k.ueberWho ? "überschritten" : "eingehalten"}`,
+        k.ueberWho));
+    } else {
+      karten.push(usKlimakarte("Mittel der letzten 24 h", text(k.mittel24h), "", "", false));
+    }
+    if (k.uba) {
+      karten.push(usKlimakarte("Jetzt", `<span class="us-farbfeld" style="background:${k.uba.farbe}"></span>${escapeHtml(k.uba.klasse)}`,
+        "", "Luftqualitätsindex des Umweltbundesamts (Stundenwert)", false));
+    }
+    return `<div class="us-klimakarten">${karten.join("")}</div>`;
+  }
+  return "";
+}
+
+// Achsenstriche in Ortszeit: alle 6 Stunden (24 h), jede Mitternacht (7 Tage), jede fünfte (30 Tage).
+function usZeitTicks(min, max, stunden) {
+  const ticks = [];
+  for (let t = Math.ceil(min / 3600000) * 3600000; t <= max; t += 3600000) {
+    const stunde = Number(US_BERLIN_TEILE.formatToParts(new Date(t)).find((p) => p.type === "hour").value);
+    if (stunden <= 24 ? stunde % 6 === 0 : stunde === 0) ticks.push(t);
+  }
+  return stunden > 168 ? ticks.filter((_, i) => i % 5 === 0) : ticks;
+}
+
+function usLadeChart() {
+  return usLadeSkript("us-chartjs", "vendor/chartjs/chart.umd.min.js", () => typeof window.Chart !== "undefined");
+}
+
+async function usHoleReihe(state, sensor) {
+  const schluessel = `${sensor.id}|${state.fenster}`;
+  if (!state.reihen.has(schluessel)) {
+    state.reihen.set(schluessel, usLadeReihe(state.daten, sensor, state.fenster, state.configdata, { signal: state.ac.signal }));
+  }
+  try {
+    return await state.reihen.get(schluessel);
+  } catch (fehler) {
+    state.reihen.delete(schluessel);
+    throw fehler;
+  }
+}
+
+function usZeichneChart(state, reihen, m) {
+  const canvas = document.getElementById(`us-${state.uid}-chart`);
+  if (state.chart) state.chart.destroy();
+  state.chart = null;
+  if (!canvas || typeof window.Chart === "undefined") return;
+  const jetzt = new Date();
+  const stunden = state.fenster;
+  const daten = usChartDaten(reihen, m.key, stunden, jetzt);
+  for (const ds of daten.datasets) Object.assign(ds, { borderWidth: 2, pointRadius: 0, tension: 0.25, backgroundColor: ds.borderColor });
+  const raster = "rgba(128, 128, 128, 0.18)";
+  const schrift = "#8a96a3";
+  state.chart = new window.Chart(canvas, {
+    type: "line",
+    data: daten,
+    options: {
+      animation: false,
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: "nearest", axis: "x", intersect: false },
+      scales: {
+        x: {
+          type: "linear", min: jetzt.getTime() - stunden * 3600000, max: jetzt.getTime(),
+          afterBuildTicks: (achse) => { achse.ticks = usZeitTicks(achse.min, achse.max, stunden).map((value) => ({ value })); },
+          grid: { color: raster }, ticks: { color: schrift,
+            callback: (v) => (stunden <= 24 ? usFormatUhrzeit(new Date(v)) : usFormatDatum(new Date(v)).slice(0, 6)) },
+        },
+        y: { grid: { color: raster }, ticks: { color: schrift, callback: (v) => usFormatZahl(v, usStellen(m.key)) },
+          title: { display: true, text: m.einheit, color: schrift } },
+      },
+      plugins: {
+        legend: { display: daten.datasets.length > 1, labels: { color: schrift, boxWidth: 12 } },
+        tooltip: { callbacks: {
+          title: (items) => (items.length ? `${usFormatDatum(new Date(items[0].parsed.x))}, ${usFormatUhrzeit(new Date(items[0].parsed.x))}` : ""),
+          label: (ctx) => `${ctx.dataset.label}: ${usWertText(ctx.parsed.y, m)}`,
+        } },
+      },
+    },
+  });
+}
+
+async function usZeigeDetail(state) {
+  const { uid, daten } = state;
+  const el = document.getElementById(`us-${uid}-detail`);
+  const wurzel = document.getElementById(`us-${uid}`);
+  if (!el) return;
+  const sensoren = state.auswahl.map((id) => daten.sensoren.find((s) => s.id === id)).filter(Boolean);
+  if (!sensoren.length) {
+    if (state.chart) state.chart.destroy();
+    state.chart = null;
+    el.hidden = true;
+    el.innerHTML = "";
+    if (wurzel) wurzel.classList.remove("mit-detail");
+    return;
+  }
+  const lauf = ++state.detailLauf;
+  const haupt = sensoren[0];
+  const vorlaeufig = state.detailKey || state.key;
+  el.hidden = false;
+  if (wurzel) wurzel.classList.add("mit-detail");
+  el.innerHTML = `<button type="button" class="btn-close us-detail-zu" data-us-aktion="detail-zu" aria-label="Details schließen"></button>`
+    + usDetailKopfHtml(haupt, usMessgroesseZu(vorlaeufig) || usAktiveMessgroesse(state), usStadtwerte(usBewertbare(daten), vorlaeufig))
+    + '<p class="us-leise">Verlauf wird geladen …</p>';
+  let reihen;
+  try {
+    const ergebnisse = await Promise.all([usLadeChart(), ...sensoren.map((s) => usHoleReihe(state, s))]);
+    reihen = sensoren.map((sensor, i) => ({ sensor, punkte: ergebnisse[i + 1] }));
+  } catch (fehler) {
+    if (fehler.name === "AbortError" || !usIstAktiv(state) || lauf !== state.detailLauf) return;
+    el.querySelector(".us-leise").textContent = "Der Verlauf konnte nicht geladen werden.";
+    return;
+  }
+  if (!usIstAktiv(state) || lauf !== state.detailLauf) return;
+
+  const keys = US_SPALTEN.map((e) => e.key).filter((k) => haupt.spalten && haupt.spalten[k]);
+  const key = [state.detailKey, state.key].find((k) => k && keys.includes(k)) || keys[0];
+  if (!key) {
+    el.querySelector(".us-leise").textContent = "Die Sensor-Tabelle enthält keine bekannten Messwerte.";
+    return;
+  }
+  const m = usMessgroesseZu(key);
+  const punkte = reihen[0].punkte;
+  const letzter = [...punkte].reverse().find((p) => typeof p.werte[key] === "number");
+  const anzeige = { ...haupt, werte: { ...(letzter ? letzter.werte : {}), ...haupt.werte } };
+  const jetzt = new Date();
+  const kennzahlen = m.art === "temperatur"
+    ? usKlimatage(punkte, key, jetzt)
+    : m.art === "feinstaub" ? usFeinstaubKennzahlen(punkte, key, haupt.abstandMin ?? daten.abstandMin, jetzt) : null;
+  const keyChips = keys.length > 1
+    ? `<div class="us-chips us-chips--klein" role="group" aria-label="Messgröße im Diagramm">${keys.map((k) =>
+      `<button type="button" class="us-chip${k === key ? " is-aktiv" : ""}" data-us-detailkey="${k}" aria-pressed="${k === key}">${escapeHtml(usMessgroesseZu(k).label)}</button>`).join("")}</div>`
+    : "";
+  const vergleich = sensoren.length > 1
+    ? `<div class="us-vergleich-liste">${sensoren.map((s, i) => `<span class="us-vergleich-chip"><span class="us-farbpunkt" style="background:${US_VERGLEICHSFARBEN[i]}"></span>${escapeHtml(s.anzeigename)}`
+      + (i > 0 ? `<button type="button" class="us-vergleich-weg" data-us-entfernen="${escapeHtml(s.id)}" aria-label="${escapeHtml(s.anzeigename)} entfernen">×</button>` : "") + "</span>").join("")}</div>`
+    : "";
+  const fenster = `<div class="us-umschalter" role="group" aria-label="Zeitraum">${US_FENSTER.map(([h, label]) =>
+    `<button type="button" class="us-umschalter-knopf${h === state.fenster ? " is-aktiv" : ""}" data-us-fenster="${h}" aria-pressed="${h === state.fenster}">${label}</button>`).join("")}</div>`;
+  const vergleichKnopf = `<button type="button" class="us-chip us-vergleich-knopf${state.vergleich ? " is-aktiv" : ""}" data-us-aktion="vergleich" aria-pressed="${state.vergleich}">Vergleichen</button>`;
+  const vergleichHinweis = state.vergleich
+    ? `<p class="us-leise">${sensoren.length < 3 ? "Weitere Sensoren auf der Karte oder in der Liste antippen (bis zu 3)." : "Es lassen sich höchstens 3 Sensoren vergleichen."}</p>`
+    : "";
+  el.innerHTML = `<button type="button" class="btn-close us-detail-zu" data-us-aktion="detail-zu" aria-label="Details schließen"></button>`
+    + usDetailKopfHtml(anzeige, m, usStadtwerte(usBewertbare(daten), key))
+    + keyChips
+    + `<div class="us-detail-leiste">${fenster}${vergleichKnopf}</div>${vergleich}${vergleichHinweis}`
+    + `<div class="us-chart-flaeche"><canvas id="us-${uid}-chart" aria-label="Verlauf ${escapeHtml(m.label)}" role="img"></canvas></div>`
+    + (reihen.every((r) => !r.punkte.length) ? '<p class="us-leise">Für diesen Zeitraum liegen keine Messwerte vor.</p>' : "")
+    + usKlimakartenHtml(kennzahlen, m);
+  usZeichneChart(state, reihen, m);
+}
+
+// ===========================================================================
 // Ansicht: Zustand, Lebenszyklus, Karte, Liste, Licht aus, QR
 // ===========================================================================
 
@@ -935,10 +1201,13 @@ function usMeldung(state, text) {
 
 function usKartenPadding(state) {
   const blatt = document.getElementById(`us-${state.uid}-blatt`);
+  const detail = document.getElementById(`us-${state.uid}-detail`);
+  const detailOffen = detail && !detail.hidden;
   if (window.matchMedia("(max-width: 767.98px)").matches) {
-    return { paddingTopLeft: [24, 72], paddingBottomRight: [24, (blatt ? blatt.offsetHeight : 0) + 24] };
+    const unten = Math.max(blatt ? blatt.offsetHeight : 0, detailOffen ? detail.offsetHeight : 0);
+    return { paddingTopLeft: [24, 72], paddingBottomRight: [24, unten + 24] };
   }
-  return { paddingTopLeft: [(blatt ? blatt.offsetWidth + 16 : 0) + 32, 80], paddingBottomRight: [56, 32] };
+  return { paddingTopLeft: [(blatt ? blatt.offsetWidth + 16 : 0) + 32, 80], paddingBottomRight: [(detailOffen ? detail.offsetWidth + 16 : 0) + 56, 32] };
 }
 
 function usFliegeZu(state, sensor) {
@@ -995,7 +1264,12 @@ function usZeichne(state) {
   const m = usAktiveMessgroesse(state);
   if (m) usMarkiere(daten.sensoren, m, daten.abstandMin, new Date());
   const panel = document.getElementById(`us-${uid}-panel`);
-  if (panel) panel.innerHTML = usPanelHtml(daten, state.key, uid, state.richtung);
+  if (panel) {
+    const ohneOffen = Boolean(panel.querySelector(".us-ohne[open]"));
+    panel.innerHTML = usPanelHtml(daten, state.key, uid, state.richtung);
+    const ohne = panel.querySelector(".us-ohne");
+    if (ohne && ohneOffen) ohne.open = true;
+  }
   const legende = m ? usLegendeHtml(m, usStadtwerte(usBewertbare(daten), m.key), daten.abstandMin) : "";
   const legendeEl = document.getElementById(`us-${uid}-legende`);
   if (legendeEl) legendeEl.innerHTML = legende;
@@ -1024,9 +1298,16 @@ async function usWaehleSensor(state, id) {
     }
     if (!usIstAktiv(state)) return;
   }
-  state.auswahl = [id];
+  const vergleichen = state.vergleich && state.auswahl.length > 0;
+  if (vergleichen) {
+    if (state.auswahl.includes(id) || state.auswahl.length >= US_VERGLEICHSFARBEN.length) return;
+    state.auswahl = [...state.auswahl, id];
+  } else {
+    state.auswahl = [id];
+  }
   usZeichne(state);
-  if (state.map && sensor.lat != null) usFliegeZu(state, sensor);
+  usZeigeDetail(state);
+  if (!vergleichen && state.map && sensor.lat != null) usFliegeZu(state, sensor);
 }
 
 function usSchalteBlatt(state) {
@@ -1042,8 +1323,10 @@ async function usAktualisiereAnsicht(state) {
     const neu = await usAktualisiere(state.daten, state.configdata, { signal: state.ac.signal });
     if (!usIstAktiv(state)) return;
     state.daten = neu;
+    state.reihen.clear();
     usMeldung(state, "");
     usZeichne(state);
+    if (state.auswahl.length) usZeigeDetail(state);
   } catch (fehler) {
     if (fehler.name === "AbortError" || !usIstAktiv(state)) return;
     const stand = state.daten.stand ? `vom Stand ${usFormatUhrzeit(state.daten.stand)}` : "vom letzten Abruf";
@@ -1054,15 +1337,37 @@ async function usAktualisiereAnsicht(state) {
 function usBindeEreignisse(state) {
   const wurzel = document.getElementById(`us-${state.uid}`);
   wurzel.addEventListener("click", (ev) => {
-    const ziel = ev.target.closest("[data-us-aktion],[data-us-key],[data-us-richtung],[data-us-sensor]");
+    const ziel = ev.target.closest("[data-us-aktion],[data-us-key],[data-us-richtung],[data-us-sensor],[data-us-fenster],[data-us-detailkey],[data-us-entfernen]");
     if (!ziel || !wurzel.contains(ziel)) return;
     const d = ziel.dataset;
     if (d.usAktion === "dunkel") usSchalteDunkel(state, ziel);
     else if (d.usAktion === "qr") usOeffneQr();
     else if (d.usAktion === "blatt") usSchalteBlatt(state);
-    else if (d.usKey) {
-      state.key = d.usKey;
+    else if (d.usAktion === "detail-zu") {
+      state.auswahl = [];
+      state.vergleich = false;
       usZeichne(state);
+      usZeigeDetail(state);
+    } else if (d.usAktion === "vergleich") {
+      state.vergleich = !state.vergleich;
+      if (!state.vergleich) state.auswahl = state.auswahl.slice(0, 1);
+      usZeichne(state);
+      usZeigeDetail(state);
+    } else if (d.usFenster) {
+      state.fenster = Number(d.usFenster);
+      usZeigeDetail(state);
+    } else if (d.usDetailkey) {
+      state.detailKey = d.usDetailkey;
+      usZeigeDetail(state);
+    } else if (d.usEntfernen) {
+      state.auswahl = state.auswahl.filter((x) => x !== d.usEntfernen);
+      usZeichne(state);
+      usZeigeDetail(state);
+    } else if (d.usKey) {
+      state.key = d.usKey;
+      state.detailKey = null;
+      usZeichne(state);
+      if (state.auswahl.length) usZeigeDetail(state);
     } else if (d.usRichtung) {
       state.richtung = d.usRichtung;
       usZeichne(state);
@@ -1094,6 +1399,7 @@ async function usBaueAnsicht(state) {
     + `<div class="us-meldung" id="us-${uid}-meldung" role="status"></div>`
     + `<div class="us-blatt-inhalt" id="us-${uid}-panel"></div></section>`
     + (karte ? `<div class="us-legende" id="us-${uid}-legende"></div>` : "")
+    + `<section class="us-detail" id="us-${uid}-detail" aria-label="Sensor-Details" hidden></section>`
     + "</div>";
   usBindeEreignisse(state);
   usZeichne(state);
@@ -1126,7 +1432,7 @@ async function app(configdata = {}, enclosingHtmlDivElement) {
   if (alt) usAufraeumen(alt);
   const state = {
     uid: Math.random().toString(36).slice(2, 8), root, configdata, aktiv: true, ac: new AbortController(),
-    daten: null, key: "", richtung: "hoch", auswahl: [], fenster: 24,
+    daten: null, key: "", richtung: "hoch", auswahl: [], fenster: 24, vergleich: false, detailKey: null, reihen: new Map(), detailLauf: 0,
     map: null, marker: new Map(), chart: null, timer: null, zeitraffer: null, dunkel: usLeseDunkel(),
   };
   usInstanzen.set(root, state);

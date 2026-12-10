@@ -660,6 +660,192 @@ body.us-dunkel .us-chip.is-aktiv {
   color: var(--us-leise);
 }
 
+/* --- Detailkarte (Desktop unten rechts, Handy als eigenes Blatt) -------- */
+.us-detail {
+  position: absolute;
+  z-index: 1002;
+  right: 16px;
+  bottom: 16px;
+  width: 440px;
+  max-height: calc(100% - 230px);
+  overflow-y: auto;
+  padding: 16px 18px;
+  border: 1px solid var(--us-rand);
+  border-radius: 20px;
+  background: var(--us-flaeche-fest);
+  box-shadow: var(--us-schatten);
+}
+
+.us-detail[hidden] {
+  display: none;
+}
+
+.us-app.mit-detail .leaflet-bottom.leaflet-right {
+  right: 464px;
+}
+
+.us-detail-zu {
+  float: right;
+}
+
+body.us-dunkel .us-detail-zu {
+  filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+.us-detail-kopf {
+  margin-bottom: 10px;
+}
+
+.us-detail-name {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.us-detail-zeit,
+.us-detail-abweichung {
+  font-size: 0.8rem;
+  color: var(--us-leise);
+}
+
+.us-detail-wert {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.us-detail-hinweis {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--us-rand);
+  font-size: 0.8rem;
+}
+
+.us-detail-hinweis.is-auffaellig {
+  background: #fff4e5;
+  color: #7a4300;
+}
+
+.us-chips--klein {
+  margin-bottom: 10px;
+}
+
+.us-detail-leiste {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.us-detail-leiste .us-umschalter {
+  margin-bottom: 0;
+}
+
+.us-vergleich-liste {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.us-vergleich-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px 2px 10px;
+  border: 1px solid var(--us-rand);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.us-farbpunkt {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.us-vergleich-weg {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--us-leise);
+  line-height: 1;
+}
+
+.us-vergleich-weg:hover {
+  background: var(--us-rand);
+}
+
+.us-chart-flaeche {
+  position: relative;
+  height: 200px;
+  margin: 6px 0 12px;
+}
+
+.us-klimakarten {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+}
+
+.us-klimakarte {
+  padding: 10px 12px;
+  border: 1px solid var(--us-rand);
+  border-radius: 14px;
+}
+
+.us-klimakarte.is-erreicht {
+  border-color: var(--us-warm);
+}
+
+.us-klimakarte-titel {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--us-leise);
+}
+
+.us-klimakarte-wert {
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.us-klimakarte-text {
+  font-size: 0.75rem;
+  color: var(--us-leise);
+}
+
+.us-balken {
+  position: relative;
+  height: 8px;
+  margin: 6px 0;
+  border-radius: 4px;
+  background: var(--us-rand);
+}
+
+.us-balken-fuellung {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+}
+
+.us-schwelle {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 14px;
+  background: var(--us-text);
+  opacity: 0.55;
+}
+
 /* --- QR-Dialog ---------------------------------------------------------- */
 .us-qr-bild svg {
   width: 200px;
@@ -742,8 +928,14 @@ body.us-dunkel .us-chip.is-aktiv {
   .us-legende {
     top: 66px;
     right: 12px;
-    width: 180px;
+    width: 170px;
+    padding: 8px 10px;
     font-size: 0.7rem;
+  }
+
+  .us-legende:not(.us-legende--inline) .us-leise,
+  .us-legende:not(.us-legende--inline) .us-legende-zustand {
+    display: none;
   }
 
   .us-legende--inline {
@@ -752,6 +944,20 @@ body.us-dunkel .us-chip.is-aktiv {
 
   .us-flaeche {
     padding: 72px 12px calc(45vh + 12px);
+  }
+
+  .us-detail {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    max-height: 75vh;
+    max-height: 75dvh;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .us-app.mit-detail .leaflet-bottom.leaflet-right {
+    right: 0;
   }
 }
 
