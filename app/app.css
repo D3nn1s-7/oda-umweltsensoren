@@ -853,6 +853,131 @@ body.us-dunkel .us-detail-zu {
 }
 
 /* --- Handy: Panel als Blatt von unten ------------------------------------ */
+/* Zeitraffer: Leiste unten in der freien Kartenfläche (rechts vom Panel). */
+.us-zeitraffer {
+  position: absolute;
+  bottom: 24px;
+  left: calc(50% + 198px);
+  z-index: 1000;
+  width: min(460px, calc(100% - 396px - 48px));
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.us-zeitraffer > * {
+  pointer-events: auto;
+}
+
+.us-zeitraffer.is-offen > * {
+  width: 100%;
+}
+
+.us-app.mit-detail .us-zeitraffer {
+  left: calc((100% - 456px + 396px) / 2);
+  width: min(460px, calc(100% - 396px - 456px - 32px));
+}
+
+.us-zr-start,
+.us-zr-laden,
+.us-zeitraffer.is-offen > .us-zr-zeile,
+.us-zr-spieler {
+  background: var(--us-flaeche);
+  color: var(--us-text);
+  border: 1px solid var(--us-rand);
+  box-shadow: var(--us-schatten);
+  backdrop-filter: blur(14px);
+}
+
+.us-zr-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.us-zr-start:hover {
+  color: var(--us-akzent);
+}
+
+.us-zr-laden,
+.us-zeitraffer.is-offen > .us-zr-zeile {
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 0.875rem;
+}
+
+.us-zr-zeile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.us-zr-laden .progress {
+  height: 6px;
+  margin-top: 6px;
+}
+
+.us-zr-laden .progress-bar {
+  background: var(--us-akzent);
+}
+
+.us-zr-spieler {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 20px;
+}
+
+.us-zr-spieler + .us-leise {
+  margin-top: 4px;
+  text-align: center;
+  font-size: 0.75rem;
+}
+
+.us-zr-spielen {
+  background: var(--us-akzent);
+  border: 0;
+  color: #fff;
+}
+
+.us-zr-uhr {
+  min-width: 64px;
+  line-height: 1.1;
+}
+
+.us-zr-zeit {
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.us-zr-uhr .us-leise {
+  font-size: 0.75rem;
+}
+
+.us-zr-regler {
+  accent-color: var(--us-akzent);
+}
+
+body.us-dunkel .us-zr-spieler .btn-close {
+  filter: invert(1);
+}
+
+/* Bei schmalen Desktops ist neben Panel und Detailkarte kein Platz. */
+@media (min-width: 768px) and (max-width: 1279.98px) {
+  .us-app.mit-detail .us-zeitraffer {
+    display: none;
+  }
+}
+
 @media (max-width: 767.98px) {
   .us-titelkarte {
     top: 12px;
@@ -890,6 +1015,32 @@ body.us-dunkel .us-detail-zu {
     height: 45dvh;
     border-radius: 20px 20px 0 0;
     transition: height 0.25s ease;
+  }
+
+  .us-zeitraffer {
+    left: 12px;
+    right: 12px;
+    bottom: calc(45dvh + 12px);
+    width: auto;
+    transform: none;
+  }
+
+  .us-blatt[data-hoehe="zu"] ~ .us-zeitraffer {
+    bottom: 84px;
+  }
+
+  .us-blatt[data-hoehe="ganz"] ~ .us-zeitraffer,
+  .us-app.mit-detail .us-zeitraffer {
+    display: none;
+  }
+
+  .us-zr-spieler {
+    gap: 8px;
+    padding: 8px 10px;
+  }
+
+  .us-zr-zeit {
+    font-size: 1.25rem;
   }
 
   .us-blatt[data-hoehe="zu"] {

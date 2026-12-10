@@ -648,8 +648,8 @@ function usBewertbare(datenstand) {
     : datenstand.sensoren.filter((s) => s.geladen);
 }
 
-function usJetztHtml(werte, messgroesse, ort, stand) {
-  const titel = ort ? `Jetzt in ${escapeHtml(ort)}` : "Jetzt im Stadtmittel";
+function usJetztHtml(werte, messgroesse, ort, stand, ueberschrift) {
+  const titel = ueberschrift || (ort ? `Jetzt in ${escapeHtml(ort)}` : "Jetzt im Stadtmittel");
   const kopf = `<div class="us-jetzt-titel">${titel} <span class="us-jetzt-groesse">· ${escapeHtml(messgroesse.label)}</span></div>`;
   const aktiv = `${werte.aktiv} von ${werte.gesamt} Sensoren aktiv`;
   if (werte.median == null) {
@@ -802,24 +802,32 @@ async function usLadeReihe(datenstand, sensor, stunden, configdata, { signal, je
     sort: zeitspalte ? `"${zeitspalte}" desc` : "_id desc",
   }), configdata, signal);
   datenstand.abfragen += 1;
-  const felder = result.fields || [];
+  const reihe = usReiheAus(result);
+  sensor.spalten = reihe.spalten;
+  sensor.zeitspalte = reihe.zeitspalte;
+  return reihe.punkte;
+}
+
+// Wertet einen datastore_search-Abruf als Zeitreihe aus (aufsteigend, nur gültige Zeiten).
+function usReiheAus(result) {
+  const felder = (result && result.fields) || [];
   const spalten = {};
   for (const m of usMessgroessen(felder)) spalten[m.key] = m.spalte;
-  sensor.spalten = spalten;
-  sensor.zeitspalte = usZeitspalte(felder);
-  if (!sensor.zeitspalte) return [];
+  const zeitspalte = usZeitspalte(felder);
   const punkte = [];
-  for (const zeile of result.records || []) {
-    const t = usZeitUtc(zeile[sensor.zeitspalte]);
-    if (!t) continue;
-    const werte = {};
-    for (const [key, spalte] of Object.entries(spalten)) {
-      const zahl = usZahl(zeile[spalte]);
-      if (zahl != null) werte[key] = zahl;
+  if (zeitspalte) {
+    for (const zeile of (result && result.records) || []) {
+      const t = usZeitUtc(zeile[zeitspalte]);
+      if (!t) continue;
+      const werte = {};
+      for (const [key, spalte] of Object.entries(spalten)) {
+        const zahl = usZahl(zeile[spalte]);
+        if (zahl != null) werte[key] = zahl;
+      }
+      punkte.push({ t, werte });
     }
-    punkte.push({ t, werte });
   }
-  return punkte.sort((a, b) => a.t - b.t);
+  return { spalten, zeitspalte, punkte: punkte.sort((a, b) => a.t - b.t) };
 }
 
 function usChartDaten(reihen, key, stunden, jetzt) {
@@ -1052,6 +1060,220 @@ async function usZeigeDetail(state) {
 }
 
 // ===========================================================================
+// Zeitraffer der letzten 24 Stunden (nur mit Standort-Tabelle)
+// ===========================================================================
+
+const US_STUNDE = 3600000;
+
+async function usLadeZeitraffer(datenstand, configdata, { signal, jetzt = new Date(), onFortschritt } = {}) {
+  const sensoren = datenstand.sensoren.filter((s) => s.lat != null);
+  const ergebnisse = await usMitLimit(sensoren, US_GLEICHZEITIG, async (sensor) => {
+    const zeitspalte = sensor.zeitspalte ?? datenstand.zeitspalte;
+    const result = await usAbruf(usDatastoreUrl(datenstand.basis, {
+      resource_id: sensor.id,
+      limit: usLimitFuer(25, sensor.abstandMin ?? datenstand.abstandMin),
+      sort: zeitspalte ? `"${zeitspalte}" desc` : "_id desc",
+    }), configdata, signal);
+    return usReiheAus(result).punkte;
+  }, { signal, onFortschritt });
+  usPruefeAbbruch(signal);
+  datenstand.abfragen += ergebnisse.length;
+  const reihen = new Map();
+  sensoren.forEach((sensor, i) => {
+    if (ergebnisse[i] && ergebnisse[i].ok) reihen.set(sensor.id, ergebnisse[i].wert);
+  });
+  return reihen;
+}
+
+function usZeitrafferBilder(reihen, key, ende) {
+  const volle = Math.floor(ende.getTime() / US_STUNDE) * US_STUNDE;
+  const bilder = [];
+  for (let k = 0; k <= 24; k++) {
+    const von = volle - (24 - k) * US_STUNDE;
+    const werte = new Map();
+    for (const [id, punkte] of reihen) {
+      let wert = null;
+      for (const p of punkte) {
+        const t = p.t.getTime();
+        if (t >= von && t < von + US_STUNDE && typeof p.werte[key] === "number") wert = p.werte[key];
+      }
+      werte.set(id, wert);
+    }
+    const eintraege = [...werte].filter(([, wert]) => wert != null).map(([id, wert]) => ({ id, wert }));
+    bilder.push({ zeit: new Date(von), werte, auffaellig: key === "temperatur" ? usAuffaellige(eintraege) : new Set() });
+  }
+  return bilder;
+}
+
+function usZeitrafferAktuell(zustand, jetzt) {
+  const zr = zustand.zeitraffer;
+  return Boolean(zr && zr.geladenAm && jetzt.getTime() - zr.geladenAm.getTime() < 10 * 60000);
+}
+
+// Sensoren so, wie sie im gewählten Bild aussehen (für Marker und Stadtmittel).
+function usBildSensoren(state, bild) {
+  const key = state.daten.standortKey;
+  return usBewertbare(state.daten).map((s) => {
+    const wert = bild.werte.has(s.id) ? bild.werte.get(s.id) : null;
+    return { ...s, werte: wert == null ? {} : { [key]: wert }, zeit: null, still: wert == null, auffaellig: bild.auffaellig.has(s.id) };
+  });
+}
+
+function usZeigeBild(state) {
+  const zr = state.zeitraffer;
+  if (!zr || !zr.offen || !zr.bilder) return;
+  const bild = zr.bilder[zr.index];
+  const m = state.daten.messgroessen.find((x) => x.key === state.daten.standortKey);
+  if (!bild || !m) return;
+  const sensoren = usBildSensoren(state, bild);
+  const werte = usStadtwerte(sensoren, m.key);
+  for (const sensor of sensoren) {
+    const marker = state.marker.get(sensor.id);
+    if (!marker) continue;
+    marker.setIcon(window.L.divIcon({
+      className: "us-divicon",
+      html: `<div class="us-pin">${usMarkerHtml(sensor, m, usMarkerFarbe(m, sensor.werte[m.key], werte, state.daten.abstandMin))}</div>`,
+      iconSize: [0, 0],
+    }));
+  }
+  const jetztEl = document.querySelector(`#us-${state.uid}-panel .us-jetzt`);
+  const ort = state.daten.paket.ort;
+  if (jetztEl) jetztEl.outerHTML = usJetztHtml(werte, m, ort, bild.zeit, `Um ${usFormatUhrzeit(bild.zeit)} Uhr${ort ? ` in ${escapeHtml(ort)}` : ""}`);
+  const zeitEl = document.getElementById(`us-${state.uid}-zr-zeit`);
+  if (zeitEl) zeitEl.textContent = usFormatUhrzeit(bild.zeit);
+  const datumEl = document.getElementById(`us-${state.uid}-zr-datum`);
+  if (datumEl) datumEl.textContent = usFormatDatum(bild.zeit);
+  const regler = document.getElementById(`us-${state.uid}-zr-regler`);
+  if (regler) regler.value = String(zr.index);
+}
+
+function usSpielKnopfHtml(laeuft) {
+  return `<button type="button" class="us-rund us-zr-spielen" data-us-aktion="zr-spielen" aria-label="${laeuft ? "Anhalten" : "Abspielen"}">`
+    + `<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${laeuft ? "M6 5h4v14H6zM14 5h4v14h-4z" : "M8 5v14l11-7z"}"/></svg></button>`;
+}
+
+function usZeitrafferLeisteHtml(state) {
+  const zr = state.zeitraffer;
+  const uid = state.uid;
+  if (!zr || !zr.offen) {
+    return '<button type="button" class="us-zr-start" data-us-aktion="zr-start">'
+      + '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>'
+      + "Letzte 24 Stunden abspielen</button>";
+  }
+  if (zr.laedt) {
+    const anteil = zr.gesamt ? Math.round((zr.fertig / zr.gesamt) * 100) : 0;
+    return `<div class="us-zr-laden"><div class="us-zr-zeile"><span>Verläufe werden geladen … ${zr.fertig} von ${zr.gesamt}</span>`
+      + '<button type="button" class="btn btn-sm btn-link" data-us-aktion="zr-abbrechen">Abbrechen</button></div>'
+      + `<div class="progress" role="progressbar" aria-label="Ladefortschritt" aria-valuenow="${anteil}" aria-valuemin="0" aria-valuemax="100">`
+      + `<div class="progress-bar" style="width:${anteil}%"></div></div></div>`;
+  }
+  if (zr.fehler) {
+    return `<div class="us-zr-zeile"><span>${escapeHtml(zr.fehler)}</span>`
+      + '<button type="button" class="btn btn-sm btn-link" data-us-aktion="zr-zu">Schließen</button></div>';
+  }
+  const fehlen = zr.fehlend ? `<div class="us-leise">Für ${zr.fehlend} ${zr.fehlend === 1 ? "Sensor fehlen" : "Sensoren fehlen"} Daten.</div>` : "";
+  return `<div class="us-zr-spieler">${usSpielKnopfHtml(Boolean(zr.timer))}<div class="us-zr-uhr"><div class="us-zr-zeit" id="us-${uid}-zr-zeit"></div><div class="us-leise" id="us-${uid}-zr-datum"></div></div>`
+    + `<input type="range" class="form-range us-zr-regler" id="us-${uid}-zr-regler" min="0" max="24" step="1" value="${zr.index}" aria-label="Stunde wählen">`
+    + '<button type="button" class="btn-close" data-us-aktion="zr-zu" aria-label="Zeitraffer schließen"></button></div>' + fehlen;
+}
+
+function usZeichneZeitraffer(state) {
+  const el = document.getElementById(`us-${state.uid}-zeitraffer`);
+  if (!el) return;
+  el.innerHTML = usZeitrafferLeisteHtml(state);
+  el.classList.toggle("is-offen", Boolean(state.zeitraffer && state.zeitraffer.offen));
+  usZeigeBild(state);
+}
+
+function usHalteZeitraffer(state) {
+  const zr = state.zeitraffer;
+  if (zr && zr.timer) {
+    clearInterval(zr.timer);
+    zr.timer = null;
+  }
+}
+
+function usSpieleZeitraffer(state) {
+  const zr = state.zeitraffer;
+  if (!zr || !zr.bilder) return;
+  if (zr.timer) {
+    usHalteZeitraffer(state);
+  } else {
+    if (zr.index >= 24) zr.index = 0;
+    zr.timer = setInterval(() => {
+      if (!usIstAktiv(state)) return;
+      if (zr.index >= 24) {
+        usHalteZeitraffer(state);
+        usZeichneZeitraffer(state);
+        return;
+      }
+      zr.index += 1;
+      usZeigeBild(state);
+    }, 1000);
+  }
+  usZeichneZeitraffer(state);
+}
+
+async function usStarteZeitraffer(state) {
+  const jetzt = new Date();
+  if (usZeitrafferAktuell(state, jetzt) && state.zeitraffer.bilder) {
+    Object.assign(state.zeitraffer, { offen: true, index: 0, fehler: "" });
+    usZeichneZeitraffer(state);
+    usSpieleZeitraffer(state);
+    return;
+  }
+  const ac = new AbortController();
+  state.ac.signal.addEventListener("abort", () => ac.abort(), { once: true });
+  state.zeitraffer = { offen: true, laedt: true, fertig: 0, gesamt: usBewertbare(state.daten).length, ac, index: 0, timer: null };
+  const zr = state.zeitraffer;
+  usZeichneZeitraffer(state);
+  let reihen;
+  try {
+    reihen = await usLadeZeitraffer(state.daten, state.configdata, {
+      signal: ac.signal,
+      onFortschritt: (fertig, gesamt) => {
+        zr.fertig = fertig;
+        zr.gesamt = gesamt;
+        if (state.zeitraffer === zr && usIstAktiv(state)) usZeichneZeitraffer(state);
+      },
+    });
+  } catch (fehler) {
+    if (state.zeitraffer !== zr || !usIstAktiv(state)) return;
+    if (fehler.name === "AbortError") {
+      state.zeitraffer = null;
+    } else {
+      Object.assign(zr, { laedt: false, fehler: "Die Verläufe konnten nicht geladen werden." });
+    }
+    usZeichneZeitraffer(state);
+    return;
+  }
+  if (state.zeitraffer !== zr || !usIstAktiv(state)) return;
+  zr.laedt = false;
+  if (!reihen.size) {
+    zr.fehler = "Die Verläufe konnten nicht geladen werden.";
+    usZeichneZeitraffer(state);
+    return;
+  }
+  Object.assign(zr, {
+    geladenAm: jetzt, reihen, fehlend: zr.gesamt - reihen.size,
+    bilder: usZeitrafferBilder(reihen, state.daten.standortKey, jetzt),
+  });
+  usZeichneZeitraffer(state);
+  usSpieleZeitraffer(state);
+}
+
+function usSchliesseZeitraffer(state) {
+  const zr = state.zeitraffer;
+  if (!zr) return;
+  usHalteZeitraffer(state);
+  if (zr.laedt) zr.ac.abort();
+  zr.offen = false;
+  if (!zr.bilder) state.zeitraffer = null;
+  usZeichneZeitraffer(state);
+  usZeichne(state);
+}
+
+// ===========================================================================
 // Ansicht: Zustand, Lebenszyklus, Karte, Liste, Licht aus, QR
 // ===========================================================================
 
@@ -1279,6 +1501,7 @@ function usZeichne(state) {
       + `<div class="us-legende us-legende--inline">${legende}</div></div>${usListeHtml(daten.sensoren, m, uid)}</div>`;
   }
   usAktualisiereMarker(state);
+  usZeigeBild(state);
   document.querySelectorAll(`#us-${uid} [data-us-sensor]`).forEach((el) => {
     const gewaehlt = state.auswahl.includes(el.dataset.usSensor);
     el.classList.toggle("is-gewaehlt", gewaehlt);
@@ -1336,6 +1559,15 @@ async function usAktualisiereAnsicht(state) {
 
 function usBindeEreignisse(state) {
   const wurzel = document.getElementById(`us-${state.uid}`);
+  wurzel.addEventListener("input", (ev) => {
+    const zr = state.zeitraffer;
+    if (!ev.target.classList.contains("us-zr-regler") || !zr || !zr.bilder) return;
+    usHalteZeitraffer(state);
+    zr.index = Number(ev.target.value);
+    usZeigeBild(state);
+    const knopf = wurzel.querySelector(".us-zr-spielen");
+    if (knopf) knopf.outerHTML = usSpielKnopfHtml(false);
+  });
   wurzel.addEventListener("click", (ev) => {
     const ziel = ev.target.closest("[data-us-aktion],[data-us-key],[data-us-richtung],[data-us-sensor],[data-us-fenster],[data-us-detailkey],[data-us-entfernen]");
     if (!ziel || !wurzel.contains(ziel)) return;
@@ -1343,6 +1575,9 @@ function usBindeEreignisse(state) {
     if (d.usAktion === "dunkel") usSchalteDunkel(state, ziel);
     else if (d.usAktion === "qr") usOeffneQr();
     else if (d.usAktion === "blatt") usSchalteBlatt(state);
+    else if (d.usAktion === "zr-start") usStarteZeitraffer(state);
+    else if (d.usAktion === "zr-spielen") usSpieleZeitraffer(state);
+    else if (d.usAktion === "zr-abbrechen" || d.usAktion === "zr-zu") usSchliesseZeitraffer(state);
     else if (d.usAktion === "detail-zu") {
       state.auswahl = [];
       state.vergleich = false;
@@ -1398,7 +1633,7 @@ async function usBaueAnsicht(state) {
     + '<button type="button" class="us-griff" data-us-aktion="blatt" aria-label="Übersicht größer oder kleiner"><span></span></button>'
     + `<div class="us-meldung" id="us-${uid}-meldung" role="status"></div>`
     + `<div class="us-blatt-inhalt" id="us-${uid}-panel"></div></section>`
-    + (karte ? `<div class="us-legende" id="us-${uid}-legende"></div>` : "")
+    + (karte ? `<div class="us-zeitraffer" id="us-${uid}-zeitraffer"></div><div class="us-legende" id="us-${uid}-legende"></div>` : "")
     + `<section class="us-detail" id="us-${uid}-detail" aria-label="Sensor-Details" hidden></section>`
     + "</div>";
   usBindeEreignisse(state);
@@ -1414,6 +1649,7 @@ async function usBaueAnsicht(state) {
     }
     if (!usIstAktiv(state)) return;
     usBaueKarte(state);
+    usZeichneZeitraffer(state);
   }
   state.timer = setInterval(() => usAktualisiereAnsicht(state), 10 * 60 * 1000);
 }
