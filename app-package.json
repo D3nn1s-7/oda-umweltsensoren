@@ -1,75 +1,56 @@
 {
   "app-entwickler-id": "12343",
   "app-entwickler-name": "ondics-gmbh",
-  "name-in-url": "generic",
-  "name": "Generic Open Data App",
-  "app-version": "1.16.7",
+  "name-in-url": "umweltsensoren",
+  "name": "Umweltsensoren",
+  "app-version": "1.0.0",
   "app-package-version": "2",
   "odas-app-icon": "assets/odas-app-icon.svg",
   "app-icon": "assets/odas-app-icon.svg",
-  "kurzbeschreibung": "Technische ODAS-Vorlage mit Hash-Routing, Instanz-Konfiguration und optionalem Proxy-Muster für neue Open-Data-Apps.",
+  "kurzbeschreibung": "Alle Temperatur-, Feinstaub- oder Wettersensoren einer Stadt auf einer Live-Karte – mit Verlauf, Vergleich und 24-Stunden-Zeitraffer.",
   "beschreibung": [
     "_multiline_",
-    "Die Generic Open Data App ist die technische Vorlage für neue Apps im Open Data App Store.",
-    "",
-    "Sie stellt das gemeinsame Layout, die ODAS-Konfigurationsanbindung und wiederverwendbare Helfer für Hash-Routing und Proxy-Abrufe bereit und zeigt die wirksame Instanz-Konfiguration als Vorschau. Eine Fachdatenabbildung ist nicht enthalten – vor der Veröffentlichung werden Fachlogik, Metadaten, Datenmodell, Beschreibung, Screenshots und Icon durch app-spezifische Inhalte ersetzt.",
-    "",
-    "## Methodik",
-    "",
-    "Die Vorlage rendert auf der Startseite die geladene Instanz-Konfiguration als JSON-Vorschau und zeigt den Status des optionalen ODAS-Proxys (`proxyAktiv`).",
-    "",
-    "Routing und Konfigurationsladen liegen in der austauschbaren Base. Die app-spezifische Datei `app/app.js` stellt die Proxy-Hilfen (`fetchOdasResource`, `fetchOdasJson`, `getOdasAppBasePath`, `getOdasProxyEndpoint`) bereit; Fachlogik wird ausschließlich in `app/app.js` und `app/app.css` ergänzt. Die Informationsseiten (`Beschreibung`, `Kontakt`, `Impressum`, `Datenschutz`) werden aus derselben Instanz-Konfiguration erzeugt.",
-    "",
-    "Welche Datenquelle oder welches Fachschema tatsächlich verwendet wird, hängt von der abgeleiteten App ab.",
+    "Umweltsensoren zeigt alle Sensoren eines Open-Data-Datensatzes auf einer Karte – zum Beispiel Temperatur, Feinstaub oder Wetter.",
     "",
     "## Datenquelle",
-    "",
-    "Die Generic-App lädt keinen Fachdatenbestand. Sie verwendet ausschließlich die lokale Instanz-Konfiguration und das gebündelte Beispielschema.",
-    "",
-    "- **Instanz-Konfiguration:** lokale Datei `odas-config/config.json` bzw. ODAS-Konfiguration (`urlDaten`, `apiurls` – derzeit leer, in abgeleiteten Apps zu setzen)",
-    "- **Beispielschema:** `assets/schema.json` im App-Paket (Frictionless Table Schema)",
-    "- **Portal-Platzhalter:** [{{odp.name}}]({{odp.url}}) – wird in abgeleiteten Apps durch die reale Portal- und Datensatz-URL ersetzt",
-    "",
-    "Angezeigt wird nur der konfigurierte Stand; Verfügbarkeit und Aktualität hängen von der jeweiligen abgeleiteten App ab.",
-    "",
-    "## Open Data App",
-    "",
-    "Diese App ist die technische Vorlage für den [Open Data App Store](https://open-data-app-store.de/) und ist Open Source. Abgeleitete Apps werden als eigenständige Open Data Apps betrieben und konfiguriert.",
-    "",
-    "- [Open Data App Store](https://open-data-app-store.de/) – die Plattform für Open Data Apps",
-    "- [Alle Open Data Apps auf GitHub](https://github.com/open-data-apps) – die Organisation mit allen Apps",
-    "- [oda-generic](https://github.com/open-data-apps/oda-generic) – das Repository dieser Vorlage"
+    ""
   ],
   "tags-funktion": [
-    "Vorlage",
-    "Konfigurationsvorschau",
-    "Proxy"
+    "Umwelt",
+    "Karte",
+    "Visualisierung"
   ],
   "tags-dateityp": [
+    "API",
     "JSON"
   ],
   "tags-datenart": [
-    "Konfigurationsdaten"
+    "Sensordaten",
+    "Messwerte",
+    "Temperatur",
+    "Feinstaub"
   ],
   "screenshots": [
     "assets/Desktop_Screenshot.png",
     "assets/Mobile_Screenshot.png"
   ],
   "daten": {
-    "beschreibung": "Die Generic-App lädt selbst keinen Fachdatenbestand. assets/schema.json ist ein gültiges Frictionless-Beispielschema und muss in abgeleiteten Apps durch das tatsächliche Tabellenmodell ersetzt werden.",
+    "beschreibung": "Die App liest einen CKAN-Datensatz, in dem jeder Sensor eine eigene DataStore-Tabelle mit Zeitstempel und Messwerten hat; eine optionale Standort-Tabelle liefert Koordinaten und aktuelle Werte. assets/schema.json beschreibt eine Sensor-Tabelle.",
     "schema": "assets/schema.json",
-    "beispiel": "Platzhalter für abgeleitete Apps: daten.beispiel beschreibt die Antwortform der Quelle (z. B. CKAN-Datastore mit result.records, CSV-Datei mit Kopfzeile), daten.beispiel-url zeigt auf einen direkt ladbaren Beispiel-Endpunkt (identisch zum apiurls-Beispiel). Vor der Veröffentlichung durch app-spezifische Angaben ersetzen.",
-    "beispiel-url": ""
+    "beispiel": "CKAN package_show mit result.resources[] (eine DataStore-Ressource je Sensor); Messwerte per datastore_search mit result.records[] (timestamp, temperature, humidity).",
+    "beispiel-url": "https://opendata.readi.de/api/3/action/package_show?id=temperatursensoren"
   },
   "branding-css": "",
   "api-version": "1",
-  "odas-services": [],
+  "odas-services": [
+    "proxy"
+  ],
   "instanz-config": {
     "seitentitel": {
       "label": "Seitentitel",
       "category": "allgemein",
       "hilfe": "Der Seitentitel wird im Browser-Tab der App angezeigt.",
-      "default": "Generic Open Data App",
+      "default": "Umweltsensoren",
       "format": {
         "typ": "string",
         "laenge": 80
@@ -80,7 +61,7 @@
       "label": "Titel",
       "category": "allgemein",
       "hilfe": "Der Titel wird in der Kopfzeile der App angezeigt.",
-      "default": "Generic Open Data App",
+      "default": "Umweltsensoren",
       "format": {
         "typ": "string",
         "laenge": 80
@@ -121,35 +102,12 @@
       "hilfe": "Der Markdown-Inhalt wird im Menüpunkt Über diese App angezeigt.",
       "default": [
         "_multiline_",
-        "Die Generic Open Data App ist die technische Vorlage für neue Apps im Open Data App Store.",
-        "",
-        "Sie stellt das gemeinsame Layout, die ODAS-Konfigurationsanbindung und wiederverwendbare Helfer für Hash-Routing und Proxy-Abrufe bereit und zeigt die wirksame Instanz-Konfiguration als Vorschau. Eine Fachdatenabbildung ist nicht enthalten – vor der Veröffentlichung werden Fachlogik, Metadaten, Datenmodell, Beschreibung, Screenshots und Icon durch app-spezifische Inhalte ersetzt.",
-        "",
-        "## Methodik",
-        "",
-        "Die Vorlage rendert auf der Startseite die geladene Instanz-Konfiguration als JSON-Vorschau und zeigt den Status des optionalen ODAS-Proxys (`proxyAktiv`).",
-        "",
-        "Routing und Konfigurationsladen liegen in der austauschbaren Base. Die app-spezifische Datei `app/app.js` stellt die Proxy-Hilfen (`fetchOdasResource`, `fetchOdasJson`, `getOdasAppBasePath`, `getOdasProxyEndpoint`) bereit; Fachlogik wird ausschließlich in `app/app.js` und `app/app.css` ergänzt. Die Informationsseiten (`Beschreibung`, `Kontakt`, `Impressum`, `Datenschutz`) werden aus derselben Instanz-Konfiguration erzeugt.",
-        "",
-        "Welche Datenquelle oder welches Fachschema tatsächlich verwendet wird, hängt von der abgeleiteten App ab.",
+        "Umweltsensoren zeigt alle Sensoren eines Open-Data-Datensatzes auf einer Karte – zum Beispiel Temperatur, Feinstaub oder Wetter.",
         "",
         "## Datenquelle",
         "",
-        "Die Generic-App lädt keinen Fachdatenbestand. Sie verwendet ausschließlich die lokale Instanz-Konfiguration und das gebündelte Beispielschema.",
-        "",
-        "- **Instanz-Konfiguration:** lokale Datei `odas-config/config.json` bzw. ODAS-Konfiguration (`urlDaten`, `apiurls` – derzeit leer, in abgeleiteten Apps zu setzen)",
-        "- **Beispielschema:** `assets/schema.json` im App-Paket (Frictionless Table Schema)",
-        "- **Portal-Platzhalter:** [{{odp.name}}]({{odp.url}}) – wird in abgeleiteten Apps durch die reale Portal- und Datensatz-URL ersetzt",
-        "",
-        "Angezeigt wird nur der konfigurierte Stand; Verfügbarkeit und Aktualität hängen von der jeweiligen abgeleiteten App ab.",
-        "",
-        "## Open Data App",
-        "",
-        "Diese App ist die technische Vorlage für den [Open Data App Store](https://open-data-app-store.de/) und ist Open Source. Abgeleitete Apps werden als eigenständige Open Data Apps betrieben und konfiguriert.",
-        "",
-        "- [Open Data App Store](https://open-data-app-store.de/) – die Plattform für Open Data Apps",
-        "- [Alle Open Data Apps auf GitHub](https://github.com/open-data-apps) – die Organisation mit allen Apps",
-        "- [oda-generic](https://github.com/open-data-apps/oda-generic) – das Repository dieser Vorlage"
+        "- [{{odp.name}}]({{odp.url}})",
+        "- [Datensatz im Open-Data-Portal]({{urlDaten}})"
       ],
       "format": {
         "typ": "markdown"
@@ -193,11 +151,17 @@
       "hilfe": "Der Markdown-Inhalt wird im Menüpunkt Datenschutz angezeigt.",
       "default": [
         "_multiline_",
-        "Die Generic-App verarbeitet im Browser nur die vom ODAS bereitgestellte Instanz-Konfiguration. Für eine abgeleitete App ist die Datenschutzerklärung an die tatsächlich geladenen Daten und eingebundenen Dienste anzupassen.",
+        "Diese App verarbeitet die angezeigten offenen Daten ausschließlich im Browser. Es werden keine Cookies gesetzt und keine Nutzungsstatistiken erhoben. Im Browser wird nur die Einstellung „Licht aus“ im `localStorage` gespeichert; sie lässt sich dort jederzeit löschen.",
         "",
         "Alle für die Darstellung benötigten Programmbibliotheken werden mit der App ausgeliefert. Beim Aufruf werden dafür keine externen Server kontaktiert.",
         "",
-        "Die Vorlage ruft selbst keine Datenquelle ab; das Laden der konfigurierten Datenquelle ist Sache der abgeleiteten App und wird in deren Datenschutzerklärung beschrieben."
+        "Die angezeigten Daten werden über den ODAS-Proxy geladen. Die Anfrage an die Datenquelle stellt der ODAS-Server; Ihre IP-Adresse wird dorthin nicht übermittelt. Maßgeblich ist der Schalter `proxyAktiv` der Instanz-Konfiguration.",
+        "",
+        "## Beim Aufruf kontaktierte Drittanbieter",
+        "",
+        "Folgende externe Server werden kontaktiert. Dabei werden IP-Adresse und User-Agent der Besucher:innen an diese Anbieter übertragen:",
+        "",
+        "- **tile.openstreetmap.org** — Kartenkacheln (OpenStreetMap)"
       ],
       "format": {
         "typ": "markdown"
@@ -241,18 +205,18 @@
       "label": "URL zum Datensatz",
       "category": "datenherkunft",
       "hilfe": "Link zur Beschreibungsseite des Datensatzes im Open-Data-Portal (…/dataset/… oder Portal-Start) – nicht der API-Endpunkt. Wird in der App unter „Über diese App → Datenquelle“ verlinkt.",
-      "default": "",
-      "beispiel": "",
+      "default": "https://opendata.readi.de/dataset/temperatursensoren",
+      "beispiel": "https://opendata.readi.de/dataset/temperatursensoren",
       "format": {
         "typ": "url",
         "laenge": 500
       },
-      "erforderlich": "nein"
+      "erforderlich": "ja"
     },
     "apiurls": {
       "label": "URLs zu Datenressourcen",
       "category": "datenherkunft",
-      "hilfe": "Direkter Download-, Datei- oder API-Endpunkt der tatsächlich verwendeten Datenquelle(n). Mehrere Einträge möglich. In abgeleiteten Apps hier den konkreten Typ dokumentieren – z. B. „Tabellen-API mit Daten-ID (enthält resource_id) – nur dieser Typ“ oder „Kartendienst (WFS)“ – siehe Taxonomie Variante A docs/superpowers/specs/2026-09-02-url-typ-taxonomie.md.",
+      "hilfe": "Diese App benötigt eine „Datensatz-API“ (CKAN package_show, enthält „package_show?id=“). Sie lädt daraus alle Sensortabellen des Datensatzes selbst. Nicht die Datensatzseite (/dataset/…) und keine einzelne Tabelle. Beispiel: https://opendata.readi.de/api/3/action/package_show?id=temperatursensoren. Diese App funktioniert nur mit diesem Typ.",
       "typ": "array",
       "format": {
         "typ": "url",
@@ -260,19 +224,19 @@
       },
       "urls": [
         {
-          "name": "daten",
-          "label": "URL zur Datenressource",
-          "default": "",
-          "beispiel": "",
-          "erforderlich": "nein"
+          "name": "datensatz",
+          "label": "Datensatz-API – Sensordaten",
+          "default": "https://opendata.readi.de/api/3/action/package_show?id=temperatursensoren",
+          "beispiel": "https://opendata.readi.de/api/3/action/package_show?id=temperatursensoren",
+          "erforderlich": "ja"
         }
       ]
     },
     "proxyAktiv": {
       "label": "ODAS-Proxy aktivieren",
       "category": "datenherkunft",
-      "hilfe": "Mit ja läuft der Datenabruf über den ODAS-Proxy /odp-data (nur im ODAS-Live-System, nur freigegebene Quellen – Origin-Allowlist). Mit nein direkt im Browser (braucht CORS der Quelle). Lokal immer nein testen.",
-      "default": "nein",
+      "hilfe": "Mit ja läuft der Datenabruf über den ODAS-Proxy /odp-data (nur im ODAS-Live-System, nur freigegebene Quellen – Origin-Allowlist). Mit nein direkt im Browser (braucht CORS der Quelle). Das Portal opendata.readi.de erlaubt keinen direkten Abruf aus dem Browser, daher ist ja voreingestellt; alle Abrufe gehen an den Ursprung der Datensatz-API und sind über apiurls freigegeben.",
+      "default": "ja",
       "format": {
         "typ": "dropdown",
         "optionen": [
@@ -281,6 +245,26 @@
         ]
       },
       "erforderlich": "ja"
+    },
+    "weiterfuehrendeLinks": {
+      "label": "Weiterführende Links",
+      "category": "beschreibung",
+      "hilfe": "Verwandte Datensätze und Hintergrundquellen (Markdown). Leer = ausgeblendet.",
+      "format": {
+        "typ": "markdown"
+      },
+      "default": "- [LUBW – aktuelle Messwerte Luft](https://www.lubw.baden-wuerttemberg.de/luft/messwerte-immissionswerte)\n- [DWD – Hitzewarnungen](https://www.dwd.de/DE/leistungen/hitzewarnung/hitzewarnung.html)\n- [Umweltbundesamt – Luftdaten](https://www.umweltbundesamt.de/daten/luft/luftdaten)",
+      "erforderlich": "nein"
+    },
+    "datenquelleHinweis": {
+      "label": "Methodik / Datenquelle-Hinweis",
+      "category": "beschreibung",
+      "hilfe": "Herkunft, Messmethode und Grenzen der Sensordaten (Markdown). Leer = Hinweis-Box ausgeblendet.",
+      "format": {
+        "typ": "markdown"
+      },
+      "default": "Die Werte stammen von Sensoren, deren Messdaten im Open-Data-Portal veröffentlicht werden. Es sind Rohdaten ohne Prüfung und keine amtlichen Messwerte; sie eignen sich zur Orientierung, nicht zur Prüfung von Grenzwerten.\n\nOptische Feinstaubsensoren messen bei hoher Luftfeuchte zu hohe Werte. Temperatursensoren ohne Strahlungsschutz zeigen tagsüber in der Sonne zu hohe Werte; Nachtwerte sind deshalb aussagekräftiger. Die Standorte der Sensoren sind gerundet.",
+      "erforderlich": "nein"
     }
   }
 }

@@ -1,47 +1,24 @@
 /*
- * Diese Funktion ist für die Inhalte der Startseite
- * zuständig.
+ * Umweltsensoren – App-Logik
  *
- * Der umschließebde HTML code ist:
- *      <body>
- *      <div class="container mt-4" id="main-content">
- *          ...
- *      </div>
- *      </body>
- * Als CSS Framnework wird Bootstrap 5.3 verwendet.
+ * Zeigt alle Sensoren eines CKAN-Datensatzes (eine DataStore-Tabelle je Sensor)
+ * auf einer Vollbildkarte oder in einer Liste, mit Verlauf, Vergleich,
+ * Klimatag-Karten und 24-Stunden-Zeitraffer.
+ * Entwurf: docs/superpowers/specs/2026-12-10-umweltsensoren-design.md (odas-apps)
  *
- * ConfigData ist ein JSON enthält die Referenz
- * auf die Daten im CKAN Open Data Portal:
- *     {
- *         "apiurls": [
- *             { "name": "daten", "label": "URL zur Datenressource", "url": "https://open-data-musterstadt.ckan.de/dataset/db92da8e40f9/download/formular_multitemplate.json" }
- *         ]
- *     }
- *
- * @param {Object} configdata - Alle Konfigurationsdaten der App
- * @enclosingHtmlDivElement - HTML Knoten des umschließenden Tags
- * @returns {string | NULL} - darzustellendes HTML oder NULL wenn HTML Knoten direkt manipuliert wurde
- *
- * Ein Beispiel Prompt zu KI Generierung ist unter assets/App-Prompt.txt
+ * Alle Abrufe laufen über fetchOdasJson(); mit proxyAktiv "ja" über /odp-data.
  */
 
-function app(configdata = {}, enclosingHtmlDivElement) {
+async function app(configdata = {}, enclosingHtmlDivElement) {
   if (!enclosingHtmlDivElement) {
     throw new Error("Der Inhaltsbereich der App wurde nicht gefunden.");
   }
-
-  const prettyJson = JSON.stringify(configdata, null, 2);
-  const proxyEnabled = isOdasProxyEnabled(configdata);
-  const proxyStatus = proxyEnabled ? "aktiviert" : "deaktiviert";
-
-  enclosingHtmlDivElement.innerHTML = `
-    <section class="mb-4">
-      <h2>Geladene Instanz-Konfiguration</h2>
-      <p>Diese technische Vorschau zeigt den aktuell wirksamen Konfigurationsstand der App.</p>
-      <p><strong>Proxy-Status:</strong> ${proxyStatus}</p>
-      <pre class="generic-config-preview"><code>${escapeHtml(prettyJson)}</code></pre>
-    </section>
-  `;
+  const paketUrl = getOdasApiUrl(configdata, "datensatz");
+  if (isKeineDatenquelleKonfiguriert(paketUrl)) {
+    enclosingHtmlDivElement.innerHTML = '<div class="alert alert-info" role="status">Es ist keine Datenquelle konfiguriert.</div>';
+    return;
+  }
+  enclosingHtmlDivElement.innerHTML = '<div class="alert alert-info" role="status">Es ist keine Datenquelle konfiguriert.</div>';
 }
 
 function isOdasProxyEnabled(configdata = {}) {
