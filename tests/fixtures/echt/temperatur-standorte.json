@@ -1,0 +1,955 @@
+{
+ "include_total": true,
+ "limit": 5000,
+ "records_format": "objects",
+ "resource_id": "07c2d733-5106-43d2-bc45-084f12a66606",
+ "total_estimation_threshold": null,
+ "records": [
+  {
+   "_id": 1,
+   "sensor_id": "swe-milesight-em300-0001",
+   "latitude": 48.939,
+   "longitude": 8.409,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/4321ffc2-721e-4ba3-90bd-7c49976de8a4\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.7,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 2,
+   "sensor_id": "swe-milesight-em300-0002",
+   "latitude": 48.937,
+   "longitude": 8.382,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/ab2a3457-1ea3-470f-a193-30fa0ebc4793\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 3,
+   "sensor_id": "swe-milesight-em300-0003",
+   "latitude": 48.926,
+   "longitude": 8.378,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/f29da2cb-9703-427c-be84-adb2340b8ad4\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 19.4,
+   "letzte_aktualisierung": "2026-11-04T15:15:00"
+  },
+  {
+   "_id": 4,
+   "sensor_id": "swe-milesight-em300-0004",
+   "latitude": 48.949,
+   "longitude": 8.403,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/904602fe-b4e5-444d-9823-1021c2541e49\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 5,
+   "sensor_id": "swe-milesight-em300-0005",
+   "latitude": 48.948,
+   "longitude": 8.409,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/41d057d6-5b24-4c70-806b-454070997c67\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 6,
+   "sensor_id": "swe-milesight-em300-0006",
+   "latitude": 48.946,
+   "longitude": 8.409,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/c701f043-b326-4387-a4f5-031271e4da9d\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8.2,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 7,
+   "sensor_id": "swe-milesight-em300-0007",
+   "latitude": 48.95,
+   "longitude": 8.402,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/e5884237-6331-4fc9-a26f-90989c25458f\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.7,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 8,
+   "sensor_id": "swe-milesight-em300-0008",
+   "latitude": 48.941,
+   "longitude": 8.407,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/9d403a8b-3152-469c-a50b-c4d263850570\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8.1,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 9,
+   "sensor_id": "swe-milesight-em300-0009",
+   "latitude": 48.927,
+   "longitude": 8.389,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/0cfae2b5-f904-4e9d-8859-d358ebc60d3c\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 10,
+   "sensor_id": "swe-milesight-em300-0010",
+   "latitude": 48.94,
+   "longitude": 8.399,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/e2dbf874-1d09-4207-a619-1bc06d5c63a8\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 11,
+   "sensor_id": "swe-milesight-em300-0011",
+   "latitude": 48.941,
+   "longitude": 8.409,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/ae33a602-7644-43a7-84be-6c76c0ae2397\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8.1,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 12,
+   "sensor_id": "swe-milesight-em300-0012",
+   "latitude": 48.942,
+   "longitude": 8.407,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/ce4e90ce-3c25-42f7-ab61-96d424a36bce\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 13,
+   "sensor_id": "swe-milesight-em300-0013",
+   "latitude": 48.937,
+   "longitude": 8.399,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/5e74d9cc-530e-44cf-8199-c662c033847a\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.9,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 14,
+   "sensor_id": "swe-milesight-em300-0014",
+   "latitude": 48.937,
+   "longitude": 8.401,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/3caedc34-b418-4460-936d-6b1981dc6020\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 15,
+   "sensor_id": "swe-milesight-em300-0015",
+   "latitude": 48.94,
+   "longitude": 8.417,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/d01a9133-5f4d-49bc-8c39-6c964af7e54f\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.9,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 16,
+   "sensor_id": "swe-milesight-em300-0016",
+   "latitude": 48.938,
+   "longitude": 8.401,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/ac5f7053-7d6b-4150-9114-b258bdf5de91\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 17,
+   "sensor_id": "swe-milesight-em300-0017",
+   "latitude": 48.939,
+   "longitude": 8.408,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/8fad5fb0-d738-42ab-8ad8-165f1637991d\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 18,
+   "sensor_id": "swe-milesight-em300-0018",
+   "latitude": 48.938,
+   "longitude": 8.397,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/c232045b-5fa3-4a47-baf9-16fe72a7c67b\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 19,
+   "sensor_id": "swe-milesight-em300-0019",
+   "latitude": 48.94,
+   "longitude": 8.407,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/05c3a8eb-4180-4d4a-8a2c-68c77cac8e42\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.9,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 20,
+   "sensor_id": "swe-milesight-em300-0020",
+   "latitude": 48.942,
+   "longitude": 8.397,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/49216d08-372f-4d58-a373-4d04c6348020\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 21,
+   "sensor_id": "swe-milesight-em300-0021",
+   "latitude": 48.941,
+   "longitude": 8.405,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/57830a73-8b74-4a8d-b247-ef3b730410c0\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 22,
+   "sensor_id": "swe-milesight-em300-0022",
+   "latitude": 48.941,
+   "longitude": 8.413,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/6ef72dc2-1d9c-41d8-a29b-ab5b299ac109\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.9,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 23,
+   "sensor_id": "swe-milesight-em300-0023",
+   "latitude": 48.941,
+   "longitude": 8.4,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/d85ab8fa-6215-4a15-875f-06ecf08e4813\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.9,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 24,
+   "sensor_id": "swe-milesight-em300-0024",
+   "latitude": 48.94,
+   "longitude": 8.413,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/0b442da0-6fcd-40f7-80a2-e99d26f4b4cd\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 25,
+   "sensor_id": "swe-milesight-em300-0025",
+   "latitude": 48.941,
+   "longitude": 8.406,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/d80b83f8-8db2-4165-afc4-93a239c1a826\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 26,
+   "sensor_id": "swe-milesight-em300-0026",
+   "latitude": 48.941,
+   "longitude": 8.402,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/8a304512-065e-4080-9048-d0542a5b62a5\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.9,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 27,
+   "sensor_id": "swe-milesight-em300-0027",
+   "latitude": 48.945,
+   "longitude": 8.402,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/c412d921-1186-47ef-a43c-29f989564b30\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.9,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 28,
+   "sensor_id": "swe-milesight-em300-0028",
+   "latitude": 48.942,
+   "longitude": 8.411,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/a2a3d37a-ef76-49b1-8fe5-41bf0844273e\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8.1,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 29,
+   "sensor_id": "swe-milesight-em300-0029",
+   "latitude": 48.944,
+   "longitude": 8.407,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/a1eecc47-138e-44fa-a591-11345485cd84\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.9,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 30,
+   "sensor_id": "swe-milesight-em300-0030",
+   "latitude": 48.944,
+   "longitude": 8.398,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/0e566421-974a-4b91-b977-976fd7a2b702\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 31,
+   "sensor_id": "swe-milesight-em300-0031",
+   "latitude": 48.899,
+   "longitude": 8.406,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/28010b35-e068-4647-ba99-472b2fc4017a\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.7,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 32,
+   "sensor_id": "swe-milesight-em300-0032",
+   "latitude": 48.914,
+   "longitude": 8.435,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/d5715385-22e2-4e14-9d86-314ce9c48d60\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.6,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 33,
+   "sensor_id": "swe-milesight-em300-0033",
+   "latitude": 48.955,
+   "longitude": 8.41,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/fce900c2-9c7e-44b0-a0e3-0c88bd11e6c8\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8.4,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 34,
+   "sensor_id": "swe-milesight-em300-0034",
+   "latitude": 48.913,
+   "longitude": 8.382,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/8622f101-a9d2-47e6-9dd0-95615ffd5bfc\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8.1,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 35,
+   "sensor_id": "swe-milesight-em300-0035",
+   "latitude": 48.914,
+   "longitude": 8.429,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/4d644da3-c707-49f4-a14b-e32b072beb72\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8.1,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 36,
+   "sensor_id": "swe-milesight-em300-0036",
+   "latitude": 48.931,
+   "longitude": 8.407,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/10c8eafb-f713-46d6-8288-c61db9d4bb04\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.5,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 37,
+   "sensor_id": "swe-milesight-em300-0037",
+   "latitude": 48.938,
+   "longitude": 8.416,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/05637dac-a58d-496c-bac1-31bcfc191741\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 22.2,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 38,
+   "sensor_id": "swe-milesight-em300-0038",
+   "latitude": 48.918,
+   "longitude": 8.37,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/f0a55c14-18cb-4976-b8e2-ecce61dc48ce\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.9,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 39,
+   "sensor_id": "swe-milesight-em300-0039",
+   "latitude": 48.927,
+   "longitude": 8.365,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/1590d960-dede-4487-a9b9-36b86dfe7c5f\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.7,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 40,
+   "sensor_id": "swe-milesight-em300-0040",
+   "latitude": 48.927,
+   "longitude": 8.37,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/3e1befc0-b5e2-43ba-8c85-6281c41e32df\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 41,
+   "sensor_id": "swe-milesight-em300-0041",
+   "latitude": 48.944,
+   "longitude": 8.411,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/ad9f7b22-f107-4899-b7b9-018a08dcc84a\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 42,
+   "sensor_id": "swe-milesight-em300-0042",
+   "latitude": 48.94,
+   "longitude": 8.41,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/201668b1-4827-4d7c-914f-fa628a5ee1d8\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 43,
+   "sensor_id": "swe-milesight-em300-0043",
+   "latitude": 48.948,
+   "longitude": 8.386,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/16fbb83c-66e1-4c64-b266-ad78cf07c0dd\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 44,
+   "sensor_id": "swe-milesight-em300-0044",
+   "latitude": 48.95,
+   "longitude": 8.394,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/f351b55d-056d-42f1-86e6-f62e777c98f9\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 45,
+   "sensor_id": "swe-milesight-em300-0045",
+   "latitude": 48.887,
+   "longitude": 8.416,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/d789fbaa-c271-4358-963c-72e7269236c7\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.2,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 46,
+   "sensor_id": "swe-milesight-em300-0046",
+   "latitude": 48.92,
+   "longitude": 8.366,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/5733067d-1896-49e5-a04c-d9b1697da2e0\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 47,
+   "sensor_id": "swe-milesight-em300-0047",
+   "latitude": 48.897,
+   "longitude": 8.422,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/94980179-52b7-471b-92c1-eafa9e3e8627\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.5,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 48,
+   "sensor_id": "swe-milesight-em300-0048",
+   "latitude": 48.895,
+   "longitude": 8.422,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/58a79f21-26e6-4df0-a4e1-a6f31bda88ff\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.5,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 49,
+   "sensor_id": "swe-milesight-em300-0049",
+   "latitude": 48.934,
+   "longitude": 8.415,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/37b2814c-dabe-4728-986f-835f96485cd2\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.9,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 50,
+   "sensor_id": "swe-milesight-em300-0050",
+   "latitude": 48.938,
+   "longitude": 8.402,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/f223ecbd-500b-4748-bde7-bfe47e37b521\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.7,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 51,
+   "sensor_id": "swe-milesight-em300-0051",
+   "latitude": 48.939,
+   "longitude": 8.389,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/bd6bc492-8741-40ea-a5ce-64aa43d70700\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 52,
+   "sensor_id": "swe-milesight-em300-0052",
+   "latitude": 48.947,
+   "longitude": 8.398,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/019bcb68-c91f-488d-957d-7c556b78b7b7\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 53,
+   "sensor_id": "swe-milesight-em300-0053",
+   "latitude": 48.935,
+   "longitude": 8.418,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/a399e97e-a327-4ad3-b25c-32e8e80e8bb9\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 54,
+   "sensor_id": "swe-milesight-em300-0054",
+   "latitude": 48.936,
+   "longitude": 8.402,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/ae4ed595-07a1-4614-8647-21adffa0e823\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.9,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 55,
+   "sensor_id": "swe-milesight-em300-0055",
+   "latitude": 48.936,
+   "longitude": 8.4,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/9e199803-d43d-4419-941e-b5fea8c4fea9\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8.2,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 56,
+   "sensor_id": "swe-milesight-em300-0056",
+   "latitude": 48.952,
+   "longitude": 8.38,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/34c6bb04-8748-4723-aa20-dda9f4f1b484\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.7,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 57,
+   "sensor_id": "swe-milesight-em300-0057",
+   "latitude": 48.938,
+   "longitude": 8.393,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/b45fe8ad-cbcc-447a-9a51-a290f27b7fc8\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8.2,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 58,
+   "sensor_id": "swe-milesight-em300-0058",
+   "latitude": 48.941,
+   "longitude": 8.416,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/7de23945-0397-47fc-917c-75b96fc10440\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 59,
+   "sensor_id": "swe-milesight-em300-0059",
+   "latitude": 48.936,
+   "longitude": 8.42,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/d4682f3c-3826-46d9-8edb-12e9f6110245\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.9,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 60,
+   "sensor_id": "swe-milesight-em300-0060",
+   "latitude": 48.937,
+   "longitude": 8.405,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/8d1243d6-f66e-4141-84c8-e7c7f4b75622\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 61,
+   "sensor_id": "swe-milesight-em300-0064",
+   "latitude": 48.935,
+   "longitude": 8.434,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/01e2f51f-41db-46ec-ae5d-15e0a0eb3ff1\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.9,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 62,
+   "sensor_id": "swe-milesight-em300-0066",
+   "latitude": 48.944,
+   "longitude": 8.416,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/a13c6c17-818e-410e-9115-842527c16062\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.7,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 63,
+   "sensor_id": "swe-milesight-em300-0068",
+   "latitude": 48.933,
+   "longitude": 8.427,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/f94a2e6a-bee4-40ff-a528-4eaebb56eac4\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": null,
+   "letzte_aktualisierung": null
+  },
+  {
+   "_id": 64,
+   "sensor_id": "swe-milesight-em300-0069",
+   "latitude": 48.936,
+   "longitude": 8.426,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/f7f9971f-9faa-42b9-8ad1-2391f94c13b3\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 65,
+   "sensor_id": "swe-milesight-em300-0070",
+   "latitude": 48.947,
+   "longitude": 8.416,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/e0a50f92-e6d7-4e88-b4d1-1ace31f816b2\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.7,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 66,
+   "sensor_id": "swe-milesight-em300-0073",
+   "latitude": 48.946,
+   "longitude": 8.379,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/8f48b0a3-3554-4d31-9d0a-f61454946df7\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 67,
+   "sensor_id": "swe-milesight-em300-0075",
+   "latitude": 48.933,
+   "longitude": 8.443,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/ca566618-e001-4f65-80d3-1f6beee59f4e\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8.1,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 68,
+   "sensor_id": "swe-milesight-em300-0076",
+   "latitude": 48.946,
+   "longitude": 8.39,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/859fc613-c999-4482-bd77-1f569595f239\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.9,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 69,
+   "sensor_id": "swe-milesight-em300-0079",
+   "latitude": 48.947,
+   "longitude": 8.422,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/379c3960-1e99-4077-aa2c-69b9309a4596\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.5,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 70,
+   "sensor_id": "swe-milesight-em300-0080",
+   "latitude": 48.95,
+   "longitude": 8.386,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/d610fc28-36f8-4341-ad60-88c915d5000a\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 71,
+   "sensor_id": "swe-milesight-em300-0083",
+   "latitude": 48.891,
+   "longitude": 8.417,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/38bdce53-b598-458a-871d-ef427b5604f3\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.3,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 72,
+   "sensor_id": "swe-milesight-em300-0085",
+   "latitude": 48.953,
+   "longitude": 8.403,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/019bd8bf-95ad-42a7-8117-0827c7ac7a41\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 73,
+   "sensor_id": "swe-milesight-em300-0086",
+   "latitude": 48.942,
+   "longitude": 8.371,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/4a6b688b-c8c4-4c9d-95b7-40ddd7ef6cb5\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 74,
+   "sensor_id": "swe-milesight-em300-0087",
+   "latitude": 48.923,
+   "longitude": 8.366,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/7cf79255-c60b-4aa3-9213-6b59b4edf6c0\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.9,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 75,
+   "sensor_id": "swe-milesight-em300-0088",
+   "latitude": 48.897,
+   "longitude": 8.415,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/128e6db1-cc8b-4f2e-ae54-1967468c61e7\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.7,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 76,
+   "sensor_id": "swe-milesight-em300-0089",
+   "latitude": 48.91,
+   "longitude": 8.433,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/2a3e7153-9902-41de-b8b9-53eee479e94e\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.6,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 77,
+   "sensor_id": "swe-milesight-em300-0090",
+   "latitude": 48.921,
+   "longitude": 8.375,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/2c8b2c2b-144d-4c4b-9da2-f5747708dd0c\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 78,
+   "sensor_id": "swe-milesight-em300-0091",
+   "latitude": 48.928,
+   "longitude": 8.384,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/fdd8c8b6-9eae-4f96-9902-a91d81860353\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.9,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 79,
+   "sensor_id": "swe-milesight-em300-0092",
+   "latitude": 48.954,
+   "longitude": 8.373,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/a37b2827-67dd-4ac7-8a97-f708a93b9a94\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.9,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 80,
+   "sensor_id": "swe-milesight-em300-0093",
+   "latitude": 48.907,
+   "longitude": 8.383,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/ff68c17e-02ab-4cb8-8775-4ecbfbc9a9ac\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 81,
+   "sensor_id": "swe-milesight-em300-0094",
+   "latitude": 48.915,
+   "longitude": 8.426,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/4327c890-ae94-438c-b15f-02d8a90314c3\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.5,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 82,
+   "sensor_id": "swe-milesight-em300-0095",
+   "latitude": 48.925,
+   "longitude": 8.374,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/d3b5beb8-d15b-4247-801f-4c382e50abca\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.9,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 83,
+   "sensor_id": "swe-milesight-em300-0096",
+   "latitude": 48.925,
+   "longitude": 8.399,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/ecb68c87-c444-4841-81e6-ff3c405972f9\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.9,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 84,
+   "sensor_id": "swe-milesight-em300-0097",
+   "latitude": 48.913,
+   "longitude": 8.431,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/23747a5d-4f5a-4716-ac2f-9e46ccf2b10e\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.9,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 85,
+   "sensor_id": "swe-milesight-em300-0098",
+   "latitude": 48.913,
+   "longitude": 8.386,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/2d9339d2-2ea6-4502-b60d-4753a703cd84\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8.2,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 86,
+   "sensor_id": "swe-milesight-em300-0099",
+   "latitude": 48.929,
+   "longitude": 8.391,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/0583d0d9-45e2-44f2-9a81-0f8f4d5bf5d5\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 87,
+   "sensor_id": "swe-milesight-em300-0100",
+   "latitude": 48.893,
+   "longitude": 8.412,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/e95ecd0e-1845-49a7-bb5d-6a1df851c060\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.4,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 88,
+   "sensor_id": "swe-milesight-em300-0101",
+   "latitude": 48.949,
+   "longitude": 8.379,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/f6a7f605-8bde-49d8-b1ac-13d33546cf41\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.7,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 89,
+   "sensor_id": "swe-milesight-em300-0102",
+   "latitude": 48.939,
+   "longitude": 8.361,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/166b596e-2825-4284-9970-43b51becbe6d\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 90,
+   "sensor_id": "swe-milesight-em300-0103",
+   "latitude": 48.905,
+   "longitude": 8.433,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/e53eae33-e70d-4e80-b052-828db97cb5c4\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.7,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 91,
+   "sensor_id": "swe-milesight-em300-0104",
+   "latitude": 48.899,
+   "longitude": 8.423,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/2b29b72d-cdef-4eb6-8f18-523a94810d84\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.4,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 92,
+   "sensor_id": "swe-milesight-em300-0105",
+   "latitude": 48.916,
+   "longitude": 8.437,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/ee8b2614-5a47-4adb-b6f6-038dd2991dd4\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": null,
+   "letzte_aktualisierung": null
+  },
+  {
+   "_id": 93,
+   "sensor_id": "swe-milesight-em300-0106",
+   "latitude": 48.924,
+   "longitude": 8.388,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/53945519-6a4b-43de-8514-93c0493f1389\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 94,
+   "sensor_id": "swe-milesight-em300-0107",
+   "latitude": 48.926,
+   "longitude": 8.362,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/8c25794e-1908-481d-bf4e-a1e209fd8afa\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 95,
+   "sensor_id": "swe-milesight-em300-0108",
+   "latitude": 48.925,
+   "longitude": 8.362,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/9e1dc658-7e80-4804-8fa3-8845f323f186\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 96,
+   "sensor_id": "swe-milesight-em300-0109",
+   "latitude": 48.894,
+   "longitude": 8.421,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/18f0c464-cad3-4d61-a242-0503b18c0edd\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 97,
+   "sensor_id": "swe-milesight-em300-0110",
+   "latitude": 48.913,
+   "longitude": 8.367,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/86393b5f-e475-4520-aa0c-bbab9050f709\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8.1,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 98,
+   "sensor_id": "swe-milesight-em300-0111",
+   "latitude": 48.928,
+   "longitude": 8.362,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/1cf867e9-5c17-44a5-a702-ea779802e7c2\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 99,
+   "sensor_id": "swe-milesight-em300-0112",
+   "latitude": 48.908,
+   "longitude": 8.362,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/e3699bcd-d2a7-43da-9a5d-bf0e5e92690f\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 8.1,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 100,
+   "sensor_id": "swe-milesight-em300-0113",
+   "latitude": 48.896,
+   "longitude": 8.404,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/7fdf7447-3dbd-4ca4-98c8-6304826c3b89\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.5,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  },
+  {
+   "_id": 101,
+   "sensor_id": "swe-milesight-em300-0072",
+   "latitude": 48.95246447453477,
+   "longitude": 8.38604378611016,
+   "messdaten_url": "<a href=\"https://opendata.readi.de/dataset/temperatursensoren/resource/72911c8f-7c96-4460-8b65-adb9fa6a2e0c\"target=\"_blank\">Zum Sensor</a>",
+   "aktuelle_temperatur": 7.8,
+   "letzte_aktualisierung": "2026-12-10T11:15:01"
+  }
+ ],
+ "fields": [
+  {
+   "id": "_id",
+   "type": "int"
+  },
+  {
+   "id": "sensor_id",
+   "type": "text"
+  },
+  {
+   "id": "latitude",
+   "type": "numeric"
+  },
+  {
+   "id": "longitude",
+   "type": "numeric"
+  },
+  {
+   "id": "messdaten_url",
+   "type": "text"
+  },
+  {
+   "id": "aktuelle_temperatur",
+   "type": "numeric"
+  },
+  {
+   "id": "letzte_aktualisierung",
+   "type": "timestamp"
+  }
+ ],
+ "_links": {
+  "start": "/api/3/action/datastore_search?resource_id=07c2d733-5106-43d2-bc45-084f12a66606&limit=5000",
+  "next": "/api/3/action/datastore_search?resource_id=07c2d733-5106-43d2-bc45-084f12a66606&limit=5000&offset=5000"
+ },
+ "total": 101,
+ "total_was_estimated": false,
+ "erfasst": "2026-12-10T10:17:15+00:00"
+}

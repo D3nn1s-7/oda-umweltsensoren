@@ -1,0 +1,70 @@
+{
+ "id": "0a34fcd9-3e92-45c4-8105-0668ae7cd5c9",
+ "name": "feinstaubsensoren-ettlingen",
+ "title": "Feinstaubsensoren Ettlingen",
+ "license_id": "http://dcat-ap.de/def/licenses/cc-by/4.0",
+ "license_title": "Creative Commons Namensnennung – 4.0 International (CC BY 4.0)",
+ "organization": {
+  "name": "stadt-ettlingen",
+  "title": "Stadt Ettlingen"
+ },
+ "resources": [
+  {
+   "id": "6b801943-91a1-43d0-8f84-f4ea3bca32ca",
+   "name": "Rathaus Ettlingen",
+   "format": "CSV",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/dataset/0a34fcd9-3e92-45c4-8105-0668ae7cd5c9/resource/6b801943-91a1-43d0-8f84-f4ea3bca32ca/download/rathaus-ettlingen-20241001.csv"
+  },
+  {
+   "id": "9d94b623-922e-41c4-bad0-06fa13b32089",
+   "name": "Stadtbahnhof Ettlingen",
+   "format": "CSV",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/dataset/0a34fcd9-3e92-45c4-8105-0668ae7cd5c9/resource/9d94b623-922e-41c4-bad0-06fa13b32089/download/stadtbahnhof-ettlingen-20241001.csv"
+  },
+  {
+   "id": "6d261d24-3808-48ce-9a95-d6caa424229f",
+   "name": "Schillerstraße",
+   "format": "CSV",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/dataset/0a34fcd9-3e92-45c4-8105-0668ae7cd5c9/resource/6d261d24-3808-48ce-9a95-d6caa424229f/download/schillerstrasse-ettlingen-20241001.csv"
+  },
+  {
+   "id": "3d07f8a9-1192-4695-a22b-d1168a03abc6",
+   "name": "Pforzheimerstraße",
+   "format": "CSV",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/dataset/0a34fcd9-3e92-45c4-8105-0668ae7cd5c9/resource/3d07f8a9-1192-4695-a22b-d1168a03abc6/download/pforzheimerstrasse-ettlingen-20241001.csv"
+  },
+  {
+   "id": "9b1be63d-c81d-4ff2-909d-c3baa519bc28",
+   "name": "Seehof",
+   "format": "CSV",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/dataset/0a34fcd9-3e92-45c4-8105-0668ae7cd5c9/resource/9b1be63d-c81d-4ff2-909d-c3baa519bc28/download/seehof-ettlingen-20241001.csv"
+  },
+  {
+   "id": "11a8d4db-4506-4be4-ad7f-4058e83ad42e",
+   "name": "Stadtwerke Ettlingen",
+   "format": "CSV",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/dataset/0a34fcd9-3e92-45c4-8105-0668ae7cd5c9/resource/11a8d4db-4506-4be4-ad7f-4058e83ad42e/download/stadtwerke-ettlingen-20241001.csv"
+  },
+  {
+   "id": "529902e3-13c9-48ef-904c-a9cd2672062a",
+   "name": "Aktuelle Daten der Umweltsensoren in Ettlingen",
+   "format": "HTML",
+   "datastore_active": false,
+   "url": "https://www.ettlingen.de/,Lde/entwickeln/digitalisierung/sensorik/umweltsensorik"
+  },
+  {
+   "id": "7046d0f8-eb6f-4a42-90f2-ee26bf2f4074",
+   "name": "Erbprinz Ettlingen",
+   "format": "CSV",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/7046d0f8-eb6f-4a42-90f2-ee26bf2f4074"
+  }
+ ],
+ "erfasst": "2026-12-10T10:17:16+00:00"
+}

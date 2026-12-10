@@ -1,0 +1,812 @@
+{
+ "id": "66a2c144-1f27-477c-ae0d-5577701730ab",
+ "name": "temperatursensoren",
+ "title": "Temperatursensoren",
+ "license_id": "http://dcat-ap.de/def/licenses/cc-by-sa/4.0",
+ "license_title": "Creative Commons Namensnennung - Weitergabe unter gleichen Bedingungen 4.0 International (CC-BY-SA 4.0)",
+ "organization": {
+  "name": "stadt-ettlingen",
+  "title": "Stadt Ettlingen"
+ },
+ "resources": [
+  {
+   "id": "07c2d733-5106-43d2-bc45-084f12a66606",
+   "name": "Sensor Standorte",
+   "format": "CSV",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/dataset/66a2c144-1f27-477c-ae0d-5577701730ab/resource/07c2d733-5106-43d2-bc45-084f12a66606/download/swe-milesight-em300-all.csv"
+  },
+  {
+   "id": "4321ffc2-721e-4ba3-90bd-7c49976de8a4",
+   "name": "swe-milesight-em300-0001",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/4321ffc2-721e-4ba3-90bd-7c49976de8a4"
+  },
+  {
+   "id": "ab2a3457-1ea3-470f-a193-30fa0ebc4793",
+   "name": "swe-milesight-em300-0002",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/ab2a3457-1ea3-470f-a193-30fa0ebc4793"
+  },
+  {
+   "id": "f29da2cb-9703-427c-be84-adb2340b8ad4",
+   "name": "swe-milesight-em300-0003",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/f29da2cb-9703-427c-be84-adb2340b8ad4"
+  },
+  {
+   "id": "904602fe-b4e5-444d-9823-1021c2541e49",
+   "name": "swe-milesight-em300-0004",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/904602fe-b4e5-444d-9823-1021c2541e49"
+  },
+  {
+   "id": "41d057d6-5b24-4c70-806b-454070997c67",
+   "name": "swe-milesight-em300-0005",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/41d057d6-5b24-4c70-806b-454070997c67"
+  },
+  {
+   "id": "c701f043-b326-4387-a4f5-031271e4da9d",
+   "name": "swe-milesight-em300-0006",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/c701f043-b326-4387-a4f5-031271e4da9d"
+  },
+  {
+   "id": "e5884237-6331-4fc9-a26f-90989c25458f",
+   "name": "swe-milesight-em300-0007",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/e5884237-6331-4fc9-a26f-90989c25458f"
+  },
+  {
+   "id": "9d403a8b-3152-469c-a50b-c4d263850570",
+   "name": "swe-milesight-em300-0008",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/9d403a8b-3152-469c-a50b-c4d263850570"
+  },
+  {
+   "id": "0cfae2b5-f904-4e9d-8859-d358ebc60d3c",
+   "name": "swe-milesight-em300-0009",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/0cfae2b5-f904-4e9d-8859-d358ebc60d3c"
+  },
+  {
+   "id": "e2dbf874-1d09-4207-a619-1bc06d5c63a8",
+   "name": "swe-milesight-em300-0010",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/e2dbf874-1d09-4207-a619-1bc06d5c63a8"
+  },
+  {
+   "id": "ae33a602-7644-43a7-84be-6c76c0ae2397",
+   "name": "swe-milesight-em300-0011",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/ae33a602-7644-43a7-84be-6c76c0ae2397"
+  },
+  {
+   "id": "ce4e90ce-3c25-42f7-ab61-96d424a36bce",
+   "name": "swe-milesight-em300-0012",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/ce4e90ce-3c25-42f7-ab61-96d424a36bce"
+  },
+  {
+   "id": "5e74d9cc-530e-44cf-8199-c662c033847a",
+   "name": "swe-milesight-em300-0013",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/5e74d9cc-530e-44cf-8199-c662c033847a"
+  },
+  {
+   "id": "3caedc34-b418-4460-936d-6b1981dc6020",
+   "name": "swe-milesight-em300-0014",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/3caedc34-b418-4460-936d-6b1981dc6020"
+  },
+  {
+   "id": "d01a9133-5f4d-49bc-8c39-6c964af7e54f",
+   "name": "swe-milesight-em300-0015",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/d01a9133-5f4d-49bc-8c39-6c964af7e54f"
+  },
+  {
+   "id": "ac5f7053-7d6b-4150-9114-b258bdf5de91",
+   "name": "swe-milesight-em300-0016",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/ac5f7053-7d6b-4150-9114-b258bdf5de91"
+  },
+  {
+   "id": "8fad5fb0-d738-42ab-8ad8-165f1637991d",
+   "name": "swe-milesight-em300-0017",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/8fad5fb0-d738-42ab-8ad8-165f1637991d"
+  },
+  {
+   "id": "c232045b-5fa3-4a47-baf9-16fe72a7c67b",
+   "name": "swe-milesight-em300-0018",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/c232045b-5fa3-4a47-baf9-16fe72a7c67b"
+  },
+  {
+   "id": "05c3a8eb-4180-4d4a-8a2c-68c77cac8e42",
+   "name": "swe-milesight-em300-0019",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/05c3a8eb-4180-4d4a-8a2c-68c77cac8e42"
+  },
+  {
+   "id": "49216d08-372f-4d58-a373-4d04c6348020",
+   "name": "swe-milesight-em300-0020",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/49216d08-372f-4d58-a373-4d04c6348020"
+  },
+  {
+   "id": "57830a73-8b74-4a8d-b247-ef3b730410c0",
+   "name": "swe-milesight-em300-0021",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/57830a73-8b74-4a8d-b247-ef3b730410c0"
+  },
+  {
+   "id": "6ef72dc2-1d9c-41d8-a29b-ab5b299ac109",
+   "name": "swe-milesight-em300-0022",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/6ef72dc2-1d9c-41d8-a29b-ab5b299ac109"
+  },
+  {
+   "id": "d85ab8fa-6215-4a15-875f-06ecf08e4813",
+   "name": "swe-milesight-em300-0023",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/d85ab8fa-6215-4a15-875f-06ecf08e4813"
+  },
+  {
+   "id": "0b442da0-6fcd-40f7-80a2-e99d26f4b4cd",
+   "name": "swe-milesight-em300-0024",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/0b442da0-6fcd-40f7-80a2-e99d26f4b4cd"
+  },
+  {
+   "id": "d80b83f8-8db2-4165-afc4-93a239c1a826",
+   "name": "swe-milesight-em300-0025",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/d80b83f8-8db2-4165-afc4-93a239c1a826"
+  },
+  {
+   "id": "8a304512-065e-4080-9048-d0542a5b62a5",
+   "name": "swe-milesight-em300-0026",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/8a304512-065e-4080-9048-d0542a5b62a5"
+  },
+  {
+   "id": "c412d921-1186-47ef-a43c-29f989564b30",
+   "name": "swe-milesight-em300-0027",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/c412d921-1186-47ef-a43c-29f989564b30"
+  },
+  {
+   "id": "a2a3d37a-ef76-49b1-8fe5-41bf0844273e",
+   "name": "swe-milesight-em300-0028",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/a2a3d37a-ef76-49b1-8fe5-41bf0844273e"
+  },
+  {
+   "id": "a1eecc47-138e-44fa-a591-11345485cd84",
+   "name": "swe-milesight-em300-0029",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/a1eecc47-138e-44fa-a591-11345485cd84"
+  },
+  {
+   "id": "0e566421-974a-4b91-b977-976fd7a2b702",
+   "name": "swe-milesight-em300-0030",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/0e566421-974a-4b91-b977-976fd7a2b702"
+  },
+  {
+   "id": "28010b35-e068-4647-ba99-472b2fc4017a",
+   "name": "swe-milesight-em300-0031",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/28010b35-e068-4647-ba99-472b2fc4017a"
+  },
+  {
+   "id": "d5715385-22e2-4e14-9d86-314ce9c48d60",
+   "name": "swe-milesight-em300-0032",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/d5715385-22e2-4e14-9d86-314ce9c48d60"
+  },
+  {
+   "id": "fce900c2-9c7e-44b0-a0e3-0c88bd11e6c8",
+   "name": "swe-milesight-em300-0033",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/fce900c2-9c7e-44b0-a0e3-0c88bd11e6c8"
+  },
+  {
+   "id": "8622f101-a9d2-47e6-9dd0-95615ffd5bfc",
+   "name": "swe-milesight-em300-0034",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/8622f101-a9d2-47e6-9dd0-95615ffd5bfc"
+  },
+  {
+   "id": "4d644da3-c707-49f4-a14b-e32b072beb72",
+   "name": "swe-milesight-em300-0035",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/4d644da3-c707-49f4-a14b-e32b072beb72"
+  },
+  {
+   "id": "10c8eafb-f713-46d6-8288-c61db9d4bb04",
+   "name": "swe-milesight-em300-0036",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/10c8eafb-f713-46d6-8288-c61db9d4bb04"
+  },
+  {
+   "id": "05637dac-a58d-496c-bac1-31bcfc191741",
+   "name": "swe-milesight-em300-0037",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/05637dac-a58d-496c-bac1-31bcfc191741"
+  },
+  {
+   "id": "f0a55c14-18cb-4976-b8e2-ecce61dc48ce",
+   "name": "swe-milesight-em300-0038",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/f0a55c14-18cb-4976-b8e2-ecce61dc48ce"
+  },
+  {
+   "id": "1590d960-dede-4487-a9b9-36b86dfe7c5f",
+   "name": "swe-milesight-em300-0039",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/1590d960-dede-4487-a9b9-36b86dfe7c5f"
+  },
+  {
+   "id": "3e1befc0-b5e2-43ba-8c85-6281c41e32df",
+   "name": "swe-milesight-em300-0040",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/3e1befc0-b5e2-43ba-8c85-6281c41e32df"
+  },
+  {
+   "id": "ad9f7b22-f107-4899-b7b9-018a08dcc84a",
+   "name": "swe-milesight-em300-0041",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/ad9f7b22-f107-4899-b7b9-018a08dcc84a"
+  },
+  {
+   "id": "201668b1-4827-4d7c-914f-fa628a5ee1d8",
+   "name": "swe-milesight-em300-0042",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/201668b1-4827-4d7c-914f-fa628a5ee1d8"
+  },
+  {
+   "id": "16fbb83c-66e1-4c64-b266-ad78cf07c0dd",
+   "name": "swe-milesight-em300-0043",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/16fbb83c-66e1-4c64-b266-ad78cf07c0dd"
+  },
+  {
+   "id": "f351b55d-056d-42f1-86e6-f62e777c98f9",
+   "name": "swe-milesight-em300-0044",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/f351b55d-056d-42f1-86e6-f62e777c98f9"
+  },
+  {
+   "id": "d789fbaa-c271-4358-963c-72e7269236c7",
+   "name": "swe-milesight-em300-0045",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/d789fbaa-c271-4358-963c-72e7269236c7"
+  },
+  {
+   "id": "5733067d-1896-49e5-a04c-d9b1697da2e0",
+   "name": "swe-milesight-em300-0046",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/5733067d-1896-49e5-a04c-d9b1697da2e0"
+  },
+  {
+   "id": "94980179-52b7-471b-92c1-eafa9e3e8627",
+   "name": "swe-milesight-em300-0047",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/94980179-52b7-471b-92c1-eafa9e3e8627"
+  },
+  {
+   "id": "58a79f21-26e6-4df0-a4e1-a6f31bda88ff",
+   "name": "swe-milesight-em300-0048",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/58a79f21-26e6-4df0-a4e1-a6f31bda88ff"
+  },
+  {
+   "id": "37b2814c-dabe-4728-986f-835f96485cd2",
+   "name": "swe-milesight-em300-0049",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/37b2814c-dabe-4728-986f-835f96485cd2"
+  },
+  {
+   "id": "f223ecbd-500b-4748-bde7-bfe47e37b521",
+   "name": "swe-milesight-em300-0050",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/f223ecbd-500b-4748-bde7-bfe47e37b521"
+  },
+  {
+   "id": "bd6bc492-8741-40ea-a5ce-64aa43d70700",
+   "name": "swe-milesight-em300-0051",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/bd6bc492-8741-40ea-a5ce-64aa43d70700"
+  },
+  {
+   "id": "019bcb68-c91f-488d-957d-7c556b78b7b7",
+   "name": "swe-milesight-em300-0052",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/019bcb68-c91f-488d-957d-7c556b78b7b7"
+  },
+  {
+   "id": "a399e97e-a327-4ad3-b25c-32e8e80e8bb9",
+   "name": "swe-milesight-em300-0053",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/a399e97e-a327-4ad3-b25c-32e8e80e8bb9"
+  },
+  {
+   "id": "ae4ed595-07a1-4614-8647-21adffa0e823",
+   "name": "swe-milesight-em300-0054",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/ae4ed595-07a1-4614-8647-21adffa0e823"
+  },
+  {
+   "id": "9e199803-d43d-4419-941e-b5fea8c4fea9",
+   "name": "swe-milesight-em300-0055",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/9e199803-d43d-4419-941e-b5fea8c4fea9"
+  },
+  {
+   "id": "34c6bb04-8748-4723-aa20-dda9f4f1b484",
+   "name": "swe-milesight-em300-0056",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/34c6bb04-8748-4723-aa20-dda9f4f1b484"
+  },
+  {
+   "id": "b45fe8ad-cbcc-447a-9a51-a290f27b7fc8",
+   "name": "swe-milesight-em300-0057",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/b45fe8ad-cbcc-447a-9a51-a290f27b7fc8"
+  },
+  {
+   "id": "7de23945-0397-47fc-917c-75b96fc10440",
+   "name": "swe-milesight-em300-0058",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/7de23945-0397-47fc-917c-75b96fc10440"
+  },
+  {
+   "id": "d4682f3c-3826-46d9-8edb-12e9f6110245",
+   "name": "swe-milesight-em300-0059",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/d4682f3c-3826-46d9-8edb-12e9f6110245"
+  },
+  {
+   "id": "8d1243d6-f66e-4141-84c8-e7c7f4b75622",
+   "name": "swe-milesight-em300-0060",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/8d1243d6-f66e-4141-84c8-e7c7f4b75622"
+  },
+  {
+   "id": "01e2f51f-41db-46ec-ae5d-15e0a0eb3ff1",
+   "name": "swe-milesight-em300-0064",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/01e2f51f-41db-46ec-ae5d-15e0a0eb3ff1"
+  },
+  {
+   "id": "78c38325-7919-4b3c-96d3-414b14c49266",
+   "name": "swe-milesight-em300-0065",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/78c38325-7919-4b3c-96d3-414b14c49266"
+  },
+  {
+   "id": "a13c6c17-818e-410e-9115-842527c16062",
+   "name": "swe-milesight-em300-0066",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/a13c6c17-818e-410e-9115-842527c16062"
+  },
+  {
+   "id": "a1b4aa66-2b60-4de4-bbfd-a4c6aa91bd52",
+   "name": "swe-milesight-em300-0067",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/a1b4aa66-2b60-4de4-bbfd-a4c6aa91bd52"
+  },
+  {
+   "id": "f94a2e6a-bee4-40ff-a528-4eaebb56eac4",
+   "name": "swe-milesight-em300-0068",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/f94a2e6a-bee4-40ff-a528-4eaebb56eac4"
+  },
+  {
+   "id": "f7f9971f-9faa-42b9-8ad1-2391f94c13b3",
+   "name": "swe-milesight-em300-0069",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/f7f9971f-9faa-42b9-8ad1-2391f94c13b3"
+  },
+  {
+   "id": "e0a50f92-e6d7-4e88-b4d1-1ace31f816b2",
+   "name": "swe-milesight-em300-0070",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/e0a50f92-e6d7-4e88-b4d1-1ace31f816b2"
+  },
+  {
+   "id": "ae3d023e-3939-423e-b51e-fdd1a439d089",
+   "name": "swe-milesight-em300-0071",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/ae3d023e-3939-423e-b51e-fdd1a439d089"
+  },
+  {
+   "id": "72911c8f-7c96-4460-8b65-adb9fa6a2e0c",
+   "name": "swe-milesight-em300-0072",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/72911c8f-7c96-4460-8b65-adb9fa6a2e0c"
+  },
+  {
+   "id": "8f48b0a3-3554-4d31-9d0a-f61454946df7",
+   "name": "swe-milesight-em300-0073",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/8f48b0a3-3554-4d31-9d0a-f61454946df7"
+  },
+  {
+   "id": "c2be7e50-2a6d-49ae-b047-678507f5f8a1",
+   "name": "swe-milesight-em300-0074",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/c2be7e50-2a6d-49ae-b047-678507f5f8a1"
+  },
+  {
+   "id": "ca566618-e001-4f65-80d3-1f6beee59f4e",
+   "name": "swe-milesight-em300-0075",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/ca566618-e001-4f65-80d3-1f6beee59f4e"
+  },
+  {
+   "id": "859fc613-c999-4482-bd77-1f569595f239",
+   "name": "swe-milesight-em300-0076",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/859fc613-c999-4482-bd77-1f569595f239"
+  },
+  {
+   "id": "4594e703-2147-4e55-bfa0-ee133f984b12",
+   "name": "swe-milesight-em300-0077",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/4594e703-2147-4e55-bfa0-ee133f984b12"
+  },
+  {
+   "id": "db113880-4163-4827-a1a6-80895303da71",
+   "name": "swe-milesight-em300-0078",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/db113880-4163-4827-a1a6-80895303da71"
+  },
+  {
+   "id": "379c3960-1e99-4077-aa2c-69b9309a4596",
+   "name": "swe-milesight-em300-0079",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/379c3960-1e99-4077-aa2c-69b9309a4596"
+  },
+  {
+   "id": "d610fc28-36f8-4341-ad60-88c915d5000a",
+   "name": "swe-milesight-em300-0080",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/d610fc28-36f8-4341-ad60-88c915d5000a"
+  },
+  {
+   "id": "3db9db15-1242-4d1c-b1d8-07478fae9cee",
+   "name": "swe-milesight-em300-0081",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/3db9db15-1242-4d1c-b1d8-07478fae9cee"
+  },
+  {
+   "id": "7c8fb7e7-e1c2-4483-b9d0-ea1f0c38fb80",
+   "name": "swe-milesight-em300-0082",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/7c8fb7e7-e1c2-4483-b9d0-ea1f0c38fb80"
+  },
+  {
+   "id": "38bdce53-b598-458a-871d-ef427b5604f3",
+   "name": "swe-milesight-em300-0083",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/38bdce53-b598-458a-871d-ef427b5604f3"
+  },
+  {
+   "id": "8a5e71fe-f357-4f07-9dea-1b9aafdbd77a",
+   "name": "swe-milesight-em300-0084",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/8a5e71fe-f357-4f07-9dea-1b9aafdbd77a"
+  },
+  {
+   "id": "019bd8bf-95ad-42a7-8117-0827c7ac7a41",
+   "name": "swe-milesight-em300-0085",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/019bd8bf-95ad-42a7-8117-0827c7ac7a41"
+  },
+  {
+   "id": "4a6b688b-c8c4-4c9d-95b7-40ddd7ef6cb5",
+   "name": "swe-milesight-em300-0086",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/4a6b688b-c8c4-4c9d-95b7-40ddd7ef6cb5"
+  },
+  {
+   "id": "7cf79255-c60b-4aa3-9213-6b59b4edf6c0",
+   "name": "swe-milesight-em300-0087",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/7cf79255-c60b-4aa3-9213-6b59b4edf6c0"
+  },
+  {
+   "id": "128e6db1-cc8b-4f2e-ae54-1967468c61e7",
+   "name": "swe-milesight-em300-0088",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/128e6db1-cc8b-4f2e-ae54-1967468c61e7"
+  },
+  {
+   "id": "2a3e7153-9902-41de-b8b9-53eee479e94e",
+   "name": "swe-milesight-em300-0089",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/2a3e7153-9902-41de-b8b9-53eee479e94e"
+  },
+  {
+   "id": "2c8b2c2b-144d-4c4b-9da2-f5747708dd0c",
+   "name": "swe-milesight-em300-0090",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/2c8b2c2b-144d-4c4b-9da2-f5747708dd0c"
+  },
+  {
+   "id": "fdd8c8b6-9eae-4f96-9902-a91d81860353",
+   "name": "swe-milesight-em300-0091",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/fdd8c8b6-9eae-4f96-9902-a91d81860353"
+  },
+  {
+   "id": "a37b2827-67dd-4ac7-8a97-f708a93b9a94",
+   "name": "swe-milesight-em300-0092",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/a37b2827-67dd-4ac7-8a97-f708a93b9a94"
+  },
+  {
+   "id": "ff68c17e-02ab-4cb8-8775-4ecbfbc9a9ac",
+   "name": "swe-milesight-em300-0093",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/ff68c17e-02ab-4cb8-8775-4ecbfbc9a9ac"
+  },
+  {
+   "id": "4327c890-ae94-438c-b15f-02d8a90314c3",
+   "name": "swe-milesight-em300-0094",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/4327c890-ae94-438c-b15f-02d8a90314c3"
+  },
+  {
+   "id": "d3b5beb8-d15b-4247-801f-4c382e50abca",
+   "name": "swe-milesight-em300-0095",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/d3b5beb8-d15b-4247-801f-4c382e50abca"
+  },
+  {
+   "id": "ecb68c87-c444-4841-81e6-ff3c405972f9",
+   "name": "swe-milesight-em300-0096",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/ecb68c87-c444-4841-81e6-ff3c405972f9"
+  },
+  {
+   "id": "23747a5d-4f5a-4716-ac2f-9e46ccf2b10e",
+   "name": "swe-milesight-em300-0097",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/23747a5d-4f5a-4716-ac2f-9e46ccf2b10e"
+  },
+  {
+   "id": "2d9339d2-2ea6-4502-b60d-4753a703cd84",
+   "name": "swe-milesight-em300-0098",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/2d9339d2-2ea6-4502-b60d-4753a703cd84"
+  },
+  {
+   "id": "0583d0d9-45e2-44f2-9a81-0f8f4d5bf5d5",
+   "name": "swe-milesight-em300-0099",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/0583d0d9-45e2-44f2-9a81-0f8f4d5bf5d5"
+  },
+  {
+   "id": "e95ecd0e-1845-49a7-bb5d-6a1df851c060",
+   "name": "swe-milesight-em300-0100",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/e95ecd0e-1845-49a7-bb5d-6a1df851c060"
+  },
+  {
+   "id": "f6a7f605-8bde-49d8-b1ac-13d33546cf41",
+   "name": "swe-milesight-em300-0101",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/f6a7f605-8bde-49d8-b1ac-13d33546cf41"
+  },
+  {
+   "id": "166b596e-2825-4284-9970-43b51becbe6d",
+   "name": "swe-milesight-em300-0102",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/166b596e-2825-4284-9970-43b51becbe6d"
+  },
+  {
+   "id": "e53eae33-e70d-4e80-b052-828db97cb5c4",
+   "name": "swe-milesight-em300-0103",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/e53eae33-e70d-4e80-b052-828db97cb5c4"
+  },
+  {
+   "id": "2b29b72d-cdef-4eb6-8f18-523a94810d84",
+   "name": "swe-milesight-em300-0104",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/2b29b72d-cdef-4eb6-8f18-523a94810d84"
+  },
+  {
+   "id": "ee8b2614-5a47-4adb-b6f6-038dd2991dd4",
+   "name": "swe-milesight-em300-0105",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/ee8b2614-5a47-4adb-b6f6-038dd2991dd4"
+  },
+  {
+   "id": "53945519-6a4b-43de-8514-93c0493f1389",
+   "name": "swe-milesight-em300-0106",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/53945519-6a4b-43de-8514-93c0493f1389"
+  },
+  {
+   "id": "8c25794e-1908-481d-bf4e-a1e209fd8afa",
+   "name": "swe-milesight-em300-0107",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/8c25794e-1908-481d-bf4e-a1e209fd8afa"
+  },
+  {
+   "id": "9e1dc658-7e80-4804-8fa3-8845f323f186",
+   "name": "swe-milesight-em300-0108",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/9e1dc658-7e80-4804-8fa3-8845f323f186"
+  },
+  {
+   "id": "18f0c464-cad3-4d61-a242-0503b18c0edd",
+   "name": "swe-milesight-em300-0109",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/18f0c464-cad3-4d61-a242-0503b18c0edd"
+  },
+  {
+   "id": "86393b5f-e475-4520-aa0c-bbab9050f709",
+   "name": "swe-milesight-em300-0110",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/86393b5f-e475-4520-aa0c-bbab9050f709"
+  },
+  {
+   "id": "1cf867e9-5c17-44a5-a702-ea779802e7c2",
+   "name": "swe-milesight-em300-0111",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/1cf867e9-5c17-44a5-a702-ea779802e7c2"
+  },
+  {
+   "id": "e3699bcd-d2a7-43da-9a5d-bf0e5e92690f",
+   "name": "swe-milesight-em300-0112",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/e3699bcd-d2a7-43da-9a5d-bf0e5e92690f"
+  },
+  {
+   "id": "7fdf7447-3dbd-4ca4-98c8-6304826c3b89",
+   "name": "swe-milesight-em300-0113",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/7fdf7447-3dbd-4ca4-98c8-6304826c3b89"
+  },
+  {
+   "id": "fd30b6b9-742c-4933-8838-cdb532d675e4",
+   "name": "swe-milesight-em300-0115",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/fd30b6b9-742c-4933-8838-cdb532d675e4"
+  },
+  {
+   "id": "00e94d44-edf4-43fd-8adb-da68a0f04e45",
+   "name": "swe-milesight-em300-0124",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/00e94d44-edf4-43fd-8adb-da68a0f04e45"
+  },
+  {
+   "id": "d0675585-2c6c-4c60-8435-9e00a043f9e2",
+   "name": "swe-milesight-em300-0125",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/d0675585-2c6c-4c60-8435-9e00a043f9e2"
+  }
+ ],
+ "erfasst": "2026-12-10T10:17:15+00:00"
+}

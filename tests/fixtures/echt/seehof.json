@@ -1,0 +1,340 @@
+{
+ "include_total": true,
+ "limit": 6,
+ "records_format": "objects",
+ "resource_id": "9b1be63d-c81d-4ff2-909d-c3baa519bc28",
+ "sort": "_id desc",
+ "total_estimation_threshold": null,
+ "records": [
+  {
+   "_id": 8387,
+   "timestamp": "2026-12-10T09:00:00+00:00",
+   "aerosol_cn": "34.97277333333333",
+   "indexes_aqi": null,
+   "pm1": "1.1687147416666661",
+   "pm2_5": "1.5035628649999997",
+   "pm4": "1.9647722000000007",
+   "pm10": "2.2839778499999994",
+   "pm_total": "2.5654135500000006",
+   "weather_p": "1002.2216333333338",
+   "weather_rh": "80.8000000000001",
+   "weather_t": "3.9050622166666673",
+   "aerosol_m1_0": 0.24897865166666666,
+   "aerosol_m2_0": 0.08208502783333334,
+   "aerosol_m3_0": 0.09459136899999998,
+   "aerosol_x10dcn": 0.18963475666666657,
+   "aerosol_x16dcn": 0.19473919999999995,
+   "aerosol_x50dcn": 0.22676456833333333,
+   "aerosol_x84dcn": 0.28535736000000006,
+   "aerosol_x90dcn": 0.30360277833333343,
+   "gas_co": null,
+   "gas_no2": null,
+   "gas_o3": null,
+   "gas_so2": null,
+   "aggregation_interval": "hourly"
+  },
+  {
+   "_id": 8386,
+   "timestamp": "2026-12-10T08:00:00+00:00",
+   "aerosol_cn": "31.802390999999997",
+   "indexes_aqi": null,
+   "pm1": "1.0115134816666669",
+   "pm2_5": "1.2484599866666668",
+   "pm4": "1.60665479",
+   "pm10": "2.066515585",
+   "pm_total": "2.491953628333334",
+   "weather_p": "1003.0378333333334",
+   "weather_rh": "80.8000000000001",
+   "weather_t": "3.840833783333333",
+   "aerosol_m1_0": 0.24613860000000007,
+   "aerosol_m2_0": 0.08382496566666667,
+   "aerosol_m3_0": 0.15345431916666666,
+   "aerosol_x10dcn": 0.18916324,
+   "aerosol_x16dcn": 0.1942347866666667,
+   "aerosol_x50dcn": 0.22490847499999994,
+   "aerosol_x84dcn": 0.2842275766666667,
+   "aerosol_x90dcn": 0.3025235866666666,
+   "gas_co": null,
+   "gas_no2": null,
+   "gas_o3": null,
+   "gas_so2": null,
+   "aggregation_interval": "hourly"
+  },
+  {
+   "_id": 8385,
+   "timestamp": "2026-12-10T07:00:00+00:00",
+   "aerosol_cn": "35.24380133333334",
+   "indexes_aqi": null,
+   "pm1": "1.0873063666666671",
+   "pm2_5": "1.3583814450000002",
+   "pm4": "1.7847145833333338",
+   "pm10": "2.105130816666667",
+   "pm_total": "2.341753816666667",
+   "weather_p": "1003.7289166666668",
+   "weather_rh": "80.8000000000001",
+   "weather_t": "3.2510606833333333",
+   "aerosol_m1_0": 0.24391310833333338,
+   "aerosol_m2_0": 0.07768747283333335,
+   "aerosol_m3_0": 0.08364386933333333,
+   "aerosol_x10dcn": 0.18825486666666666,
+   "aerosol_x16dcn": 0.19323096333333337,
+   "aerosol_x50dcn": 0.2212134516666667,
+   "aerosol_x84dcn": 0.2814271416666666,
+   "aerosol_x90dcn": 0.3010900533333333,
+   "gas_co": null,
+   "gas_no2": null,
+   "gas_o3": null,
+   "gas_so2": null,
+   "aggregation_interval": "hourly"
+  },
+  {
+   "_id": 8384,
+   "timestamp": "2026-12-10T06:00:00+00:00",
+   "aerosol_cn": "27.66916100000001",
+   "indexes_aqi": null,
+   "pm1": "0.8430058716666665",
+   "pm2_5": "1.0662151783333333",
+   "pm4": "1.3819115816666667",
+   "pm10": "1.7863560016666669",
+   "pm_total": "2.7220061133333333",
+   "weather_p": "1004.4932000000001",
+   "weather_rh": "80.8000000000001",
+   "weather_t": "2.855918366666667",
+   "aerosol_m1_0": 0.2436397033333332,
+   "aerosol_m2_0": 0.09017052750000001,
+   "aerosol_m3_0": 0.2817506916666667,
+   "aerosol_x10dcn": 0.18746896166666663,
+   "aerosol_x16dcn": 0.1923854699999999,
+   "aerosol_x50dcn": 0.21931163,
+   "aerosol_x84dcn": 0.2787880983333333,
+   "aerosol_x90dcn": 0.300753955,
+   "gas_co": null,
+   "gas_no2": null,
+   "gas_o3": null,
+   "gas_so2": null,
+   "aggregation_interval": "hourly"
+  },
+  {
+   "_id": 8383,
+   "timestamp": "2026-12-10T05:00:00+00:00",
+   "aerosol_cn": "22.859593166666667",
+   "indexes_aqi": null,
+   "pm1": "0.710477231666667",
+   "pm2_5": "0.8159822249999996",
+   "pm4": "0.9521485733333332",
+   "pm10": "1.0107536666666666",
+   "pm_total": "1.0707934433333335",
+   "weather_p": "1004.9295833333334",
+   "weather_rh": "80.8000000000001",
+   "weather_t": "2.916789233333333",
+   "aerosol_m1_0": 0.24208387333333334,
+   "aerosol_m2_0": 0.06966914966666665,
+   "aerosol_m3_0": 0.05239416883333334,
+   "aerosol_x10dcn": 0.18815004333333332,
+   "aerosol_x16dcn": 0.1930742466666667,
+   "aerosol_x50dcn": 0.22125244166666672,
+   "aerosol_x84dcn": 0.2814621866666666,
+   "aerosol_x90dcn": 0.3034290083333333,
+   "gas_co": null,
+   "gas_no2": null,
+   "gas_o3": null,
+   "gas_so2": null,
+   "aggregation_interval": "hourly"
+  },
+  {
+   "_id": 8382,
+   "timestamp": "2026-12-10T04:00:00+00:00",
+   "aerosol_cn": "24.813686833333335",
+   "indexes_aqi": null,
+   "pm1": "0.804994111666667",
+   "pm2_5": "0.9887964883333333",
+   "pm4": "1.2669070299999998",
+   "pm10": "1.3881451183333333",
+   "pm_total": "1.496468833333334",
+   "weather_p": "1005.3669166666663",
+   "weather_rh": "80.8000000000001",
+   "weather_t": "2.667326366666667",
+   "aerosol_m1_0": 0.24598281666666671,
+   "aerosol_m2_0": 0.07598720233333331,
+   "aerosol_m3_0": 0.0660357935,
+   "aerosol_x10dcn": 0.18907484500000005,
+   "aerosol_x16dcn": 0.1940047216666666,
+   "aerosol_x50dcn": 0.22341955166666672,
+   "aerosol_x84dcn": 0.2841993933333333,
+   "aerosol_x90dcn": 0.30581341833333325,
+   "gas_co": null,
+   "gas_no2": null,
+   "gas_o3": null,
+   "gas_so2": null,
+   "aggregation_interval": "hourly"
+  }
+ ],
+ "fields": [
+  {
+   "id": "_id",
+   "type": "int"
+  },
+  {
+   "id": "timestamp",
+   "type": "text",
+   "info": {
+    "label": "timestamp",
+    "notes": "Time of measurement (end of the interval used to sample data, excluding). In the exported file stored in ISO UTC format (+00 timezone).",
+    "type_override": "timestamp"
+   }
+  },
+  {
+   "id": "aerosol_cn",
+   "type": "text",
+   "info": {
+    "label": "CN",
+    "notes": "Cn - Number Concentration Cn (1/cm³)",
+    "type_override": "numeric"
+   }
+  },
+  {
+   "id": "indexes_aqi",
+   "type": "text",
+   "info": {
+    "label": "AQI",
+    "notes": "AQI - Air Quality Index (%)\r\n",
+    "type_override": "numeric"
+   }
+  },
+  {
+   "id": "pm1",
+   "type": "text",
+   "info": {
+    "label": "PM1",
+    "notes": "PM1 - Particulate Matter 1 µm (µg/m³)",
+    "type_override": "numeric"
+   }
+  },
+  {
+   "id": "pm2_5",
+   "type": "text",
+   "info": {
+    "label": "PM2.5",
+    "notes": "PM2.5 - Particulate Matter 2.5 µm (µg/m³)",
+    "type_override": "numeric"
+   }
+  },
+  {
+   "id": "pm4",
+   "type": "text",
+   "info": {
+    "label": "PM4",
+    "notes": "PM4 - Particulate Matter 4 µm (µg/m³)",
+    "type_override": "numeric"
+   }
+  },
+  {
+   "id": "pm10",
+   "type": "text",
+   "info": {
+    "label": "PM10",
+    "notes": "PM10 - Particulate Matter 10 µm (µg/m³)",
+    "type_override": "numeric"
+   }
+  },
+  {
+   "id": "pm_total",
+   "type": "text",
+   "info": {
+    "label": "PMTotal",
+    "notes": "PMTotal - Particulate Matter Total (µg/m³)",
+    "type_override": "numeric"
+   }
+  },
+  {
+   "id": "weather_p",
+   "type": "text",
+   "info": {
+    "label": "P",
+    "notes": "P - Atmospheric Pressure (hPa)",
+    "type_override": "numeric"
+   }
+  },
+  {
+   "id": "weather_rh",
+   "type": "text",
+   "info": {
+    "label": "RH",
+    "notes": "RH - Relative Humidity (%)",
+    "type_override": "numeric"
+   }
+  },
+  {
+   "id": "weather_t",
+   "type": "text",
+   "info": {
+    "label": "T",
+    "notes": "Temperature (°C)",
+    "type_override": "numeric"
+   }
+  },
+  {
+   "id": "aerosol_m1_0",
+   "type": "numeric"
+  },
+  {
+   "id": "aerosol_m2_0",
+   "type": "numeric"
+  },
+  {
+   "id": "aerosol_m3_0",
+   "type": "numeric"
+  },
+  {
+   "id": "aerosol_x10dcn",
+   "type": "numeric"
+  },
+  {
+   "id": "aerosol_x16dcn",
+   "type": "numeric"
+  },
+  {
+   "id": "aerosol_x50dcn",
+   "type": "numeric"
+  },
+  {
+   "id": "aerosol_x84dcn",
+   "type": "numeric"
+  },
+  {
+   "id": "aerosol_x90dcn",
+   "type": "numeric"
+  },
+  {
+   "id": "gas_co",
+   "type": "numeric"
+  },
+  {
+   "id": "gas_no2",
+   "type": "numeric"
+  },
+  {
+   "id": "gas_o3",
+   "type": "numeric"
+  },
+  {
+   "id": "gas_so2",
+   "type": "numeric"
+  },
+  {
+   "id": "aggregation_interval",
+   "type": "text",
+   "info": {
+    "label": "Zeitliche Auflösung",
+    "notes": "hourly = bestätigtes Stundenmittel; daily = Tagesmittel; NULL/unknown = Altbestand unbekannter Auflösung. Keine Tageswerte als Stundenwerte interpretieren."
+   }
+  }
+ ],
+ "_links": {
+  "start": "/api/3/action/datastore_search?resource_id=9b1be63d-c81d-4ff2-909d-c3baa519bc28&limit=6&sort=_id+desc",
+  "next": "/api/3/action/datastore_search?resource_id=9b1be63d-c81d-4ff2-909d-c3baa519bc28&limit=6&sort=_id+desc&offset=6"
+ },
+ "total": 8387,
+ "total_was_estimated": false,
+ "erfasst": "2026-12-10T10:17:16+00:00"
+}

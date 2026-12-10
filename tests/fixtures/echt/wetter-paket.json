@@ -1,0 +1,63 @@
+{
+ "id": "3cb6a514-0584-45d4-a1fe-92671ed2ddf0",
+ "name": "wetterstationen-ettlingen",
+ "title": "Wetterstationen Ettlingen",
+ "license_id": "http://dcat-ap.de/def/licenses/cc-by-nc/4.0",
+ "license_title": "Creative Commons Namensnennung - Nicht kommerziell 4.0 International (CC BY-NC 4.0)",
+ "organization": {
+  "name": "stadt-ettlingen",
+  "title": "Stadt Ettlingen"
+ },
+ "resources": [
+  {
+   "id": "617a3885-b9ab-47ee-89dd-6ab197e505e8",
+   "name": "Wetterdaten live",
+   "format": "HTML",
+   "datastore_active": false,
+   "url": "https://www.ettlingen.de/entwickeln/digitalisierung/sensorik/wettersensoren"
+  },
+  {
+   "id": "10a06b37-1e99-4986-98c6-52db27614b19",
+   "name": "Wetterstation Oberweier",
+   "format": "",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/10a06b37-1e99-4986-98c6-52db27614b19"
+  },
+  {
+   "id": "b412dded-c4b0-4240-8da1-584d305d3ad6",
+   "name": "Wetterstation Gatschina Park",
+   "format": "",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/b412dded-c4b0-4240-8da1-584d305d3ad6"
+  },
+  {
+   "id": "bbef750f-f658-4116-a23d-3657a18b1df7",
+   "name": "Wetterstation Schluttenbach",
+   "format": "",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/bbef750f-f658-4116-a23d-3657a18b1df7"
+  },
+  {
+   "id": "0a703f1a-66e8-40b9-9c72-9ae042a2b236",
+   "name": "Wetterstation Schöllbronn/Spessart",
+   "format": "",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/0a703f1a-66e8-40b9-9c72-9ae042a2b236"
+  },
+  {
+   "id": "8fedade0-0e0e-4f85-8685-ea2ad4fb34bd",
+   "name": "Wetterstation Spessart",
+   "format": "",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/8fedade0-0e0e-4f85-8685-ea2ad4fb34bd"
+  },
+  {
+   "id": "01baadd0-8832-4797-91a7-6350637ee9c5",
+   "name": "Wetterstation Schlauchturm",
+   "format": "DataStore",
+   "datastore_active": true,
+   "url": "https://opendata.readi.de/datastore/dump/01baadd0-8832-4797-91a7-6350637ee9c5"
+  }
+ ],
+ "erfasst": "2026-12-10T10:17:16+00:00"
+}

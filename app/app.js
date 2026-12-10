@@ -9,6 +9,162 @@
  * Alle Abrufe laufen über fetchOdasJson(); mit proxyAktiv "ja" über /odp-data.
  */
 
+// ===========================================================================
+// Datenmuster: CKAN-URLs, Spalten, Standorte, Zahlen und Zeiten
+// ===========================================================================
+
+// Bekannte Messspalten. Reihenfolge = Reihenfolge der Chips; innerhalb eines
+// Eintrags gewinnt die erste vorhandene Spalte. Unbekannte Spalten (auch Gase,
+// indexes_aqi, Zählerstände wie precip_abs) zeigt die App nicht an.
+const US_SPALTEN = [
+  { key: "pm2_5", label: "PM2,5", einheit: "µg/m³", art: "feinstaub", spalten: ["pm2_5"] },
+  { key: "pm10", label: "PM10", einheit: "µg/m³", art: "feinstaub", spalten: ["pm10"] },
+  { key: "temperatur", label: "Temperatur", einheit: "°C", art: "temperatur", spalten: ["temperature", "temp_avg", "weather_t", "aktuelle_temperatur"] },
+  { key: "feuchte", label: "Luftfeuchte", einheit: "%", art: "feuchte", spalten: ["humidity", "rel_hum_avg", "weather_rh"] },
+  { key: "pm1", label: "PM1", einheit: "µg/m³", art: "feinstaub", spalten: ["pm1"] },
+  { key: "pm4", label: "PM4", einheit: "µg/m³", art: "feinstaub", spalten: ["pm4"] },
+  { key: "luftdruck", label: "Luftdruck", einheit: "hPa", art: "sonstige", spalten: ["rel_press_avg", "abs_press_avg", "weather_p"] },
+  { key: "wind", label: "Wind", einheit: "m/s", art: "sonstige", spalten: ["wnd_spd_avg", "wnd_spd_max"] },
+  { key: "niederschlag", label: "Niederschlag", einheit: "mm", art: "sonstige", spalten: ["precip_diff"] },
+];
+
+const US_BERLIN_TEILE = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Europe/Berlin", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", second: "2-digit",
+});
+
+function usCkanBasis(paketUrl) {
+  const treffer = String(paketUrl || "").trim().match(/^(https?:\/\/.*\/api\/3\/action\/)package_show(?:[?#]|$)/i);
+  return treffer ? treffer[1] : "";
+}
+
+function usDatastoreUrl(basis, { resource_id, limit, sort } = {}) {
+  const q = new URLSearchParams();
+  q.set("resource_id", resource_id);
+  if (limit != null) q.set("limit", String(limit));
+  if (sort) q.set("sort", sort);
+  return `${basis}datastore_search?${q.toString()}`;
+}
+
+function usDatastoreRessourcen(paket) {
+  const liste = paket && Array.isArray(paket.resources) ? paket.resources : [];
+  return liste
+    .filter((r) => r && r.datastore_active === true && r.id)
+    .map((r) => ({ id: String(r.id), name: String(r.name || r.id) }));
+}
+
+function usIstStandortKandidat(name) {
+  return /standort|location|station/i.test(String(name || ""));
+}
+
+function usSpaltenInfo(feldId) {
+  const id = String(feldId || "").toLowerCase();
+  const eintrag = US_SPALTEN.find((e) => e.spalten.includes(id));
+  return eintrag ? { key: eintrag.key, label: eintrag.label, einheit: eintrag.einheit, art: eintrag.art } : null;
+}
+
+function usMessgroessen(felder) {
+  const vorhanden = new Map((felder || []).map((f) => [String(f.id || "").toLowerCase(), String(f.id || "")]));
+  const ergebnis = [];
+  for (const e of US_SPALTEN) {
+    const spalte = e.spalten.find((s) => vorhanden.has(s));
+    if (spalte) ergebnis.push({ key: e.key, label: e.label, einheit: e.einheit, art: e.art, spalte: vorhanden.get(spalte) });
+  }
+  return ergebnis;
+}
+
+function usZeitspalte(felder) {
+  const liste = felder || [];
+  const benannt = liste.find((f) => /^(timestamp|zeit|datum|date|letzte_aktualisierung)$/i.test(String(f.id || "")));
+  if (benannt) return benannt.id;
+  const typ = liste.find((f) => String(f.type || "").toLowerCase().startsWith("timestamp"));
+  return typ ? typ.id : null;
+}
+
+function usStandortSpalten(felder) {
+  const ids = new Map((felder || []).map((f) => [String(f.id || "").toLowerCase(), String(f.id || "")]));
+  const lat = ids.get("latitude") || ids.get("lat");
+  const lon = ids.get("longitude") || ids.get("lon");
+  if (!lat || !lon) return null;
+  const wert = (felder || []).find((f) => usSpaltenInfo(f.id));
+  return { lat, lon, wertSpalte: wert ? wert.id : null, zeitSpalte: usZeitspalte(felder) };
+}
+
+function usOrdneStandorteZu(records, spalten, ressourcen) {
+  const zuordnung = new Map();
+  for (const zeile of records || []) {
+    const lat = usZahl(zeile[spalten.lat]);
+    const lon = usZahl(zeile[spalten.lon]);
+    if (lat == null || lon == null || Math.abs(lat) > 90 || Math.abs(lon) > 180) continue;
+    const texte = Object.values(zeile).filter((v) => typeof v === "string");
+    const ressource = ressourcen.find((r) => !zuordnung.has(r.id)
+      && texte.some((t) => t === r.name || t.includes(`/resource/${r.id}`)));
+    if (!ressource) continue;
+    zuordnung.set(ressource.id, {
+      lat, lon,
+      wert: spalten.wertSpalte ? usZahl(zeile[spalten.wertSpalte]) : null,
+      zeit: spalten.zeitSpalte ? zeile[spalten.zeitSpalte] ?? null : null,
+    });
+  }
+  return { zuordnung, ohneStandort: ressourcen.filter((r) => !zuordnung.has(r.id)).map((r) => r.id) };
+}
+
+function usZahl(wert) {
+  if (typeof wert === "number") return Number.isFinite(wert) ? wert : null;
+  if (typeof wert !== "string") return null;
+  const text = wert.trim().replace(",", ".");
+  if (!/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(text)) return null;
+  const zahl = Number(text);
+  return Number.isFinite(zahl) ? zahl : null;
+}
+
+// Zerlegt einen ISO-Zeitstempel. wand = Wanduhrzeit als UTC-Millisekunden,
+// versatzMin = Zonenversatz in Minuten oder null, wenn keine Zone angegeben ist.
+function usZeitTeile(wert) {
+  const t = String(wert == null ? "" : wert).trim().match(
+    /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(\.\d+)?)?\s*(Z|[+-]\d{2}:?\d{2})?$/i);
+  if (!t) return null;
+  const wand = Date.UTC(+t[1], +t[2] - 1, +t[3], +t[4], +t[5], +(t[6] || 0), Math.round(Number(t[7] || 0) * 1000));
+  if (!t[8]) return { wand, versatzMin: null };
+  if (/^z$/i.test(t[8])) return { wand, versatzMin: 0 };
+  const z = t[8].replace(":", "");
+  const versatzMin = (z[0] === "-" ? -1 : 1) * (Number(z.slice(1, 3)) * 60 + Number(z.slice(3, 5)));
+  return { wand, versatzMin };
+}
+
+function usZeitUtc(wert) {
+  const teile = usZeitTeile(wert);
+  if (!teile) return null;
+  return new Date(teile.wand - (teile.versatzMin || 0) * 60000);
+}
+
+function usBerlinVersatzMin(ms) {
+  const teile = {};
+  for (const p of US_BERLIN_TEILE.formatToParts(new Date(ms))) teile[p.type] = p.value;
+  const wand = Date.UTC(+teile.year, +teile.month - 1, +teile.day, +teile.hour, +teile.minute, +teile.second);
+  return Math.round((wand - Math.floor(ms / 1000) * 1000) / 60000);
+}
+
+function usZeitBerlin(wert) {
+  const teile = usZeitTeile(wert);
+  if (!teile) return null;
+  if (teile.versatzMin != null) return new Date(teile.wand - teile.versatzMin * 60000);
+  const erste = teile.wand - usBerlinVersatzMin(teile.wand) * 60000;
+  return new Date(teile.wand - usBerlinVersatzMin(erste) * 60000);
+}
+
+function usFormatUhrzeit(datum) {
+  return new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" }).format(datum);
+}
+
+function usFormatDatum(datum) {
+  return new Intl.DateTimeFormat("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" }).format(datum);
+}
+
+function usFormatZahl(zahl, stellen = 1) {
+  return new Intl.NumberFormat("de-DE", { minimumFractionDigits: stellen, maximumFractionDigits: stellen }).format(zahl);
+}
+
 async function app(configdata = {}, enclosingHtmlDivElement) {
   if (!enclosingHtmlDivElement) {
     throw new Error("Der Inhaltsbereich der App wurde nicht gefunden.");
